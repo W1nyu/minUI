@@ -2,223 +2,227 @@
  * 데모 껍데기.
  *
  * 카드 홈과 말로 찾기는 @minui/react가 그린다 — 이 파일에는 그쪽 스타일이 한 줄도 없다.
- * 사이트마다 다른 것은 대표색 하나(--site-accent)뿐이고, 엔진은 그것도 모른다.
- */
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-}
-
-body {
-  background: var(--minui-surface-2);
-  color: var(--minui-ink);
-  font-family: var(--minui-font);
-  -webkit-font-smoothing: antialiased;
-  word-break: keep-all;
-}
-
-:focus-visible {
-  outline: 3px solid var(--minui-accent);
-  outline-offset: 2px;
-}
-
-.app {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  max-width: 26rem;
-  margin: 0 auto;
-  background: var(--minui-paper);
-  box-shadow: 0 0 0 1px var(--minui-line);
-  overflow: hidden;
-}
-
-:root {
-  --minui-frame-width: 26rem;
-}
-
-/* ── 사이트 전환 ───────────────────────────────────────── */
-
-/*
- * 탭 바 색은 토큰을 쓰지 않고 여기서 고정한다.
+ * 글꼴과 머리글처럼 미니은행 데모와 똑같은 것은 shared/host-ui에 있다.
  *
- * --minui-ink는 **테마에 따라 뒤집히는** 토큰이다(밝을 때 #141d1b, 어두울 때 #e9eeec).
- * 그것을 배경으로 깔고 글자를 흰색으로 두면, 다크 모드에서 흰 바탕에 흰 글자가 된다.
- * 실제로 그렇게 보이지 않는다는 지적을 받았다. 이 띠는 앱 껍데기라 양쪽 테마에서
- * 똑같이 어두운 편이 낫고, 그러려면 뒤집히지 않는 값이어야 한다.
+ * 화면의 요점은 양쪽의 밀도 차이다. 왼쪽은 금융사의 메뉴를 글자 그대로 다 펼치고,
+ * 오른쪽은 카드 네 장만 둔다. 설명은 그 차이가 대신한다.
  */
-.site-tabs {
-  display: flex;
-  min-width: 0;
-}
+
+/* ── 금융사 전환 ───────────────────────────────────────── */
 
 .sites {
-  display: grid;
-  flex: 1;
+  display: flex;
+  align-self: stretch;
   min-width: 0;
-  /* 사이트 수만큼 자동으로 나눈다. 늘어날 때마다 여기를 고치지 않도록. */
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  background: #111a18;
 }
 
 .sites button {
+  position: relative;
   min-height: 48px;
-  padding: 0 0.2rem;
-  border: none;
-  border-bottom: 3px solid transparent;
+  padding: 0 0.9rem;
+  border: 0;
   background: none;
-  /* 14.2:1. 고른 탭이 아니어도 읽을 수 있어야 고를 수 있다. */
-  color: #dfe8e5;
+  color: var(--minui-ink-3);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: var(--host-text-l);
   font-weight: 600;
-  line-height: 1.15;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.sites button:hover {
-  background: rgba(255, 255, 255, 0.08);
+.sites button:hover,
+.sites button[aria-current="page"] {
+  color: var(--minui-ink);
 }
 
-/* 고른 탭은 밝기가 아니라 **바탕색과 밑줄**로 구분한다. */
 .sites button[aria-current="page"] {
-  background: var(--site-accent, var(--minui-accent));
-  border-bottom-color: #fff;
-  color: #fff;
   font-weight: 700;
 }
 
-/* ── 사이트 헤더 ───────────────────────────────────────── */
+/* 고른 곳의 대표색. 금융사 색은 이 밑줄에만 쓴다. */
+.sites button[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 0.9rem;
+  bottom: -1px;
+  left: 0.9rem;
+  height: 3px;
+  background: var(--site-accent, var(--minui-accent));
+}
+
+.sites button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ── 두 화면 ───────────────────────────────────────────── */
 
 .bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.6rem 0.75rem;
-  background: var(--minui-surface);
-  border-bottom: 1px solid var(--minui-line);
+  flex: none;
+  padding: 0.75rem var(--host-gutter) 0;
 }
 
-.bar-name {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.bar-source {
-  margin: 0.1rem 0 0;
-  font-size: 0.7rem;
+.host-switch button span {
+  margin-left: 0.15rem;
   color: var(--minui-ink-3);
+  font-weight: 500;
 }
 
-/*
- * 수집본 표시는 출처보다 한 단 낮춘다 — 읽히되 앞서지 않게.
- *
- * **opacity로 낮추지 않는다.** `--minui-ink-3`은 세 배경 모두에서 4.5:1을 겨우 넘게
- * 맞춰 둔 색인데(tokens.css의 주석), 거기 0.75를 곱하면 그 조정이 그대로 무효가 된다.
- * axe를 색 대비를 **켜고** 돌렸더니 걸렸다 — 2026-08-31.
- *
- * 무게는 글자 굵기로 낮춘다. 색은 이미 가장 낮은 단이라 더 내릴 데가 없다.
- */
-.bar-captured {
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.switch {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--minui-surface-2);
-  flex-shrink: 0;
-}
-
-.switch button {
-  min-height: 34px;
-  padding: 0 0.7rem;
-  border: none;
-  border-radius: 999px;
-  background: none;
-  color: var(--minui-ink-2);
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.switch button[aria-pressed="true"] {
-  background: var(--site-accent, var(--minui-accent));
-  color: #fff;
-}
-
-.body {
+.panes {
   flex: 1;
+  display: flex;
   min-height: 0;
+}
+
+.pane {
+  flex: 1;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 건너뛰기로 옮겨 온 자리다. 구역 전체에 테두리를 두르지 않는다. */
+.pane:focus {
+  outline: none;
+}
+
+.pane-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pane-scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   overflow-y: auto;
 }
 
-.body > * {
-  flex: 1;
+.pane-scroll > * {
+  flex: 1 0 auto;
 }
 
-.loading {
-  padding: 2rem;
-  text-align: center;
+.pane-title {
+  flex: none;
+  margin: 0;
+  padding: 1.75rem 0 1.1rem;
+  font-size: var(--host-text-title);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.pane-title span {
+  margin-left: 0.3rem;
   color: var(--minui-ink-3);
+  font-weight: 500;
+}
+
+.skip-link {
+  position: absolute;
+  top: -5rem;
+  left: var(--host-gutter);
+  z-index: 60;
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--minui-radius);
+  background: var(--minui-ink);
+  color: var(--minui-paper);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* 좁은 화면: 한 번에 하나. */
+@media (max-width: 63.99rem) {
+  .site-tabs {
+    gap: 0;
+    padding-right: 0.25rem;
+    padding-left: 0.25rem;
+  }
+
+  .site-tabs .host-brand {
+    display: none;
+  }
+}
+
+/* 넓은 화면: 원래 메뉴와 쉬운 모드를 나란히. */
+@media (min-width: 64rem) {
+  .panes {
+    padding: 0 var(--host-gutter);
+  }
+
+  .pane-classic {
+    padding-right: 1.25rem;
+    border-right: 1px solid var(--minui-line);
+  }
+
+  .pane-minui {
+    flex: 0 0 clamp(25rem, 36vw, 32rem);
+  }
+
+  .pane-minui .pane-title {
+    padding-left: 2rem;
+  }
+
+  /* 시트와 기능 화면이 자기 쪽만 덮게 가둔다. */
+  .pane-stage {
+    --minui-frame-width: none;
+    position: relative;
+    contain: layout;
+    overflow: hidden;
+  }
+
+  .pane-minui .pane-stage {
+    margin-bottom: 1rem;
+    margin-left: calc(2rem - var(--minui-gap));
+  }
+
+  .pane-minui .minui-home {
+    padding-top: 0;
+  }
 }
 
 /* ── 원래 메뉴 (대조군) ────────────────────────────────── */
 
 .classic {
-  padding: 0.75rem;
-  display: grid;
-  gap: 0.4rem;
-  align-content: start;
-  font-size: 0.9rem;
+  padding: 1rem var(--host-gutter) 2rem;
+  font-size: var(--host-text-m);
 }
 
 .classic-note {
-  margin: 0 0 0.3rem;
-  font-size: 0.78rem;
+  margin: 0.5rem 0;
   color: var(--minui-ink-2);
-  line-height: 1.5;
+  font-size: var(--host-text-s);
 }
 
 /* 실제 금융사 사이트에 있는 메뉴 검색창. 글자 그대로 찾는다 — ClassicShell 주석 참고. */
 .classic-search {
   display: grid;
-  gap: 0.3rem;
-  margin-bottom: 0.4rem;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
 }
 
 .classic-search label {
-  font-size: 0.78rem;
-  font-weight: 700;
   color: var(--minui-ink-2);
+  font-size: var(--host-text-s);
+  font-weight: 600;
 }
 
 .classic-search input {
   width: 100%;
-  min-height: 44px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 10px;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--minui-line-strong);
+  border-radius: var(--minui-radius-s);
   background: var(--minui-surface);
   color: inherit;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--host-text-l);
 }
 
 .classic-search input::placeholder {
@@ -227,66 +231,39 @@ body {
 
 /* 상위메뉴 이름. 누를 것이 아니라 어디인지 알려 주는 표시다. */
 .classic-hit-head {
-  margin: 0.7rem 0 0.3rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+  margin: 0.9rem 0 0.2rem;
   color: var(--minui-ink-3);
+  font-size: var(--host-text-s);
+  font-weight: 600;
 }
 
-.classic-hit-group:first-child .classic-hit-head,
-.classic-subgroup:first-child .classic-hit-head {
-  margin-top: 0.2rem;
-}
-
-.classic-subgroup {
-  padding: 0 0.85rem;
-}
-
-.classic-subgroup ul {
+.classic ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: none;
 }
 
-.classic-hits ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 2px;
-}
-
-.classic-hits li button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+.classic li button {
   width: 100%;
   min-height: 44px;
-  padding: 0 0.85rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  color: inherit;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--minui-ink-2);
   font: inherit;
-  font-size: 0.88rem;
+  line-height: 1.35;
   text-align: left;
   cursor: pointer;
 }
 
-.classic-where {
-  flex: none;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--minui-ink-3);
+.classic li button:hover {
+  color: var(--minui-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .classic-group {
-  border: 1px solid var(--minui-line);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  overflow: hidden;
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .classic-group h2 {
@@ -299,183 +276,134 @@ body {
   justify-content: space-between;
   gap: 0.5rem;
   width: 100%;
-  min-height: 46px;
-  padding: 0 0.85rem;
-  border: none;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: var(--host-text-l);
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 
 .classic-count {
-  font-size: 0.72rem;
-  font-weight: 600;
   color: var(--minui-ink-3);
-  background: var(--minui-surface-2);
-  border-radius: 999px;
-  padding: 0.1rem 0.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
-.classic-group > div {
-  border-top: 1px solid var(--minui-line);
+.classic-group-body:not([hidden]) {
+  padding-bottom: 0.75rem;
 }
 
-.classic-group > div:not(:first-of-type) {
-  border-top-style: dashed;
+/* 펼친 화면. 왼쪽에 갈래 이름, 오른쪽에 그 갈래의 메뉴 전부. */
+.classic[data-spread="true"] {
+  padding: 0 0.75rem 3rem 0;
+  font-size: var(--host-text-s);
 }
 
-.classic-group ul {
+.classic[data-spread="true"] .classic-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  grid-template-columns: 9.5rem 1fr;
+  align-items: center;
+  gap: 1rem;
   margin: 0;
-  padding: 0 0 0.4rem;
-  list-style: none;
+  padding: 5px 5px 0.75rem 0;
+  background: var(--minui-paper);
 }
 
-.classic-group li button {
-  width: 100%;
-  min-height: 38px;
-  padding: 0 0.85rem;
-  border: none;
-  background: none;
-  color: var(--minui-ink-2);
-  font: inherit;
-  font-size: 0.85rem;
-  text-align: left;
-  cursor: pointer;
+.classic[data-spread="true"] .classic-group {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--minui-line);
+  border-bottom: 0;
 }
 
-.classic-group li button:hover {
-  background: var(--minui-surface-2);
+.classic[data-spread="true"] h3 {
+  margin: 0;
+  padding: 0.25rem 0;
+  font-size: var(--host-text-m);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.classic[data-spread="true"] .classic-group-body {
+  padding: 0;
+}
+
+.classic[data-spread="true"] .classic-hit-head {
+  margin: 0.6rem 0 0;
+}
+
+.classic[data-spread="true"] .classic-subgroup:first-child .classic-hit-head {
+  margin-top: 0.25rem;
+}
+
+.classic[data-spread="true"] ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  column-gap: 1rem;
+}
+
+.classic[data-spread="true"] li button {
+  min-height: 28px;
+  padding: 0.25rem 0;
 }
 
 /* ── 스텁 화면 ─────────────────────────────────────────── */
 
-.screen {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  max-width: var(--minui-frame-width);
-  margin: 0 auto;
-  background: var(--minui-paper);
-}
-
-.screen-head {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.7rem 0.75rem;
-  border-bottom: 1px solid var(--minui-line);
-  background: var(--minui-surface);
-}
-
-.screen-head h2 {
-  margin: 0;
-  font-size: var(--minui-text-l);
-  font-weight: 700;
-}
-
-.screen-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: var(--minui-touch-min);
-  padding: 0 0.9rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  font: inherit;
-  font-size: var(--minui-text-s);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.screen-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--minui-gap);
-  display: grid;
-  gap: 0.75rem;
-  align-content: start;
-}
-
 .meta {
-  margin: 0;
-  padding: 0.9rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 12px;
-  background: var(--minui-surface);
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.35rem 0.9rem;
+  gap: 0.6rem 1.25rem;
+  margin: 0 0 0.5rem;
   font-size: var(--minui-text-s);
 }
 
 .meta dt {
   color: var(--minui-ink-3);
-  font-weight: 600;
 }
 
 .meta dd {
   margin: 0;
+  font-weight: 600;
 }
 
 .mono {
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 0.78em;
-  word-break: break-all;
-}
-
-.notice {
-  margin: 0;
-  padding: 0.9rem;
-  border-radius: 12px;
-  background: var(--minui-surface);
-  border: 1px solid var(--minui-line);
-  font-size: var(--minui-text-m);
-  line-height: 1.6;
-}
-
-.primary {
-  min-height: var(--minui-touch-min);
-  border: 1px solid var(--minui-accent);
-  border-radius: 12px;
-  background: var(--minui-accent);
-  color: var(--minui-accent-ink);
-  font: inherit;
-  font-size: var(--minui-text-l);
-  font-weight: 700;
-  cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 /* ── MinUI Studio ──────────────────────────────────────── */
 
 /*
- * Studio는 데모 다섯 사이트와 성격이 다르다 — "아직 없는 사이트를 얹어 보는 곳"이라
+ * Studio는 금융사 데모와 성격이 다르다 — "아직 없는 사이트를 얹어 보는 곳"이라
  * 휴대폰 폭에 갇히지 않는다. 왼쪽에 미리보기(휴대폰), 오른쪽에 이식 방법을 나란히 둔다.
  */
 .app-wide {
   max-width: none;
-  background: var(--minui-surface-2);
   overflow-y: auto;
 }
 
 .studio {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   align-content: start;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .studio-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
@@ -483,172 +411,198 @@ body {
 
 .studio-head h1 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: var(--host-text-title);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
 }
 
 .studio-head p {
-  margin: 0.3rem 0 0;
+  margin: 0.4rem 0 0;
   color: var(--minui-ink-2);
-  font-size: 0.9rem;
 }
 
 .studio-exit {
-  min-height: 40px;
-  padding: 0 0.9rem;
+  flex: none;
+  min-height: 48px;
+  padding: 0 1rem;
   border: 1px solid var(--minui-line-strong);
-  border-radius: 10px;
+  border-radius: var(--minui-radius-s);
   background: var(--minui-surface);
   color: var(--minui-ink);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--host-text-m);
   font-weight: 600;
   cursor: pointer;
-  flex-shrink: 0;
 }
 
 .studio-form {
   display: flex;
   gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
 .studio-form input {
   flex: 1;
-  min-height: 48px;
-  padding: 0 0.85rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 10px;
-  background: var(--minui-paper);
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 1rem;
+  border: 1px solid var(--minui-line-strong);
+  border-radius: var(--minui-radius);
+  background: var(--minui-surface);
   color: inherit;
   font: inherit;
-  font-size: 0.95rem;
+}
+
+.studio-form input::placeholder {
+  color: var(--minui-ink-3);
 }
 
 .studio-form button {
-  min-height: 48px;
-  padding: 0 1.2rem;
-  border: none;
-  border-radius: 10px;
+  flex: none;
+  min-height: 56px;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: var(--minui-radius);
   background: var(--minui-accent);
-  color: var(--minui-on-accent, #08211d);
+  color: var(--minui-accent-ink);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .studio-form button:disabled {
-  opacity: 0.5;
+  background: var(--minui-surface-2);
+  color: var(--minui-ink-3);
   cursor: default;
 }
 
 .studio-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
-  font-size: 0.82rem;
   color: var(--minui-ink-3);
+  font-size: var(--host-text-m);
 }
 
 .studio-examples button {
-  margin-right: 0.4rem;
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 999px;
-  background: var(--minui-surface);
-  color: var(--minui-ink-2);
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: var(--minui-radius-s);
+  background: var(--minui-surface-2);
+  color: var(--minui-ink);
   font: inherit;
-  font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .studio-note {
   margin: 0;
   color: var(--minui-ink-2);
-  font-size: 0.88rem;
 }
 
 .studio-error {
   margin: 0;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  font-size: 0.88rem;
-  line-height: 1.5;
+  padding: 0.9rem 1rem;
+  border-radius: var(--minui-radius);
+  background: var(--minui-warn-soft);
+}
+
+.studio-error small {
+  color: var(--minui-ink-2);
+  font-size: var(--host-text-s);
+}
+
+.studio-result {
+  display: grid;
+  gap: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--minui-line);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .studio-steps {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: 2px;
+  font-size: var(--host-text-m);
 }
 
 .studio-steps li {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.45rem 0.85rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  font-size: 0.86rem;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .studio-steps strong {
-  min-width: 4.5rem;
+  flex: none;
+  min-width: 5rem;
 }
 
 .studio-steps span {
+  flex: none;
   margin-left: auto;
   color: var(--minui-ink-3);
-  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .studio-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 1.25rem 1rem;
   margin: 0;
 }
 
-.studio-stats > div {
-  flex: 1 1 7rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 10px;
-  background: var(--minui-surface);
-}
-
 .studio-stats dt {
-  font-size: 0.72rem;
   color: var(--minui-ink-3);
+  font-size: var(--host-text-s);
 }
 
 .studio-stats dd {
-  margin: 0.15rem 0 0;
-  font-size: 1.15rem;
+  margin: 0;
+  font-size: var(--host-text-title);
   font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
 }
 
 .studio-preview {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.2rem;
+  gap: 2.5rem;
   align-items: flex-start;
 }
 
 /* 미리보기는 실제 폭에서 봐야 뜻이 있다. 카드 크기가 곧 이 프로젝트의 주장이다. */
 .studio-phone {
+  /* 안에서 여는 시트와 기능 화면이 창 전체가 아니라 이 틀만 덮게 가둔다. */
+  --minui-frame-width: none;
   position: relative;
-  width: 22rem;
-  height: 40rem;
+  contain: layout;
   flex: none;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  width: min(23.4375rem, 100%);
+  height: 42rem;
   border: 1px solid var(--minui-line-strong);
-  border-radius: 18px;
+  border-radius: var(--minui-radius-card);
   background: var(--minui-paper);
+  overflow: hidden;
+}
+
+/* 휴대폰에서는 미리보기가 화면 폭을 다 쓴다. 여백만큼 좁히면 카드 이름이 실제와 다르게 꺾인다. */
+@media (max-width: 25.99rem) {
+  .studio-phone {
+    width: calc(100% + 2.5rem);
+    margin: 0 -1.25rem;
+    border-width: 1px 0;
+    border-radius: 0;
+  }
 }
 
 .studio-phone > * {
@@ -656,173 +610,78 @@ body {
   min-height: 0;
 }
 
+.studio-phone > .minui-root {
+  overflow-y: auto;
+}
+
 .studio-handoff {
   flex: 1 1 18rem;
+  min-width: 0;
 }
 
 .studio-handoff h2 {
-  margin: 0 0 0.6rem;
-  font-size: 1rem;
+  margin: 0 0 1rem;
+  font-size: var(--host-text-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .studio-handoff pre {
-  margin: 0 0 0.7rem;
-  padding: 0.8rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 10px;
-  background: var(--minui-paper);
-  font-size: 0.8rem;
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border-radius: var(--minui-radius);
+  background: var(--minui-surface-2);
+  font-size: var(--host-text-s);
   line-height: 1.6;
-  overflow-x: auto;
+  white-space: pre-wrap;
 }
 
 .studio-handoff p {
-  margin: 0 0 0.9rem;
+  margin: 0 0 1.25rem;
   color: var(--minui-ink-2);
-  font-size: 0.86rem;
-  line-height: 1.6;
 }
 
-.studio-handoff .primary {
-  min-height: 46px;
-  padding: 0 1.1rem;
-  border: none;
-  border-radius: 10px;
-  background: var(--minui-accent);
-  color: var(--minui-on-accent, #08211d);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-/* ── 프레임 밖 시연 도구 ─────────────────────────────────────────────────── */
-.external-demo-actions {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 40;
-  width: min(13rem, calc(100vw - 2rem));
-}
-
-.external-demo-actions-toggle {
-  display: none;
-}
-
-.external-demo-actions-list {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.external-demo-actions-list > * {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-/* 위 선택자의 display:flex 가 native `hidden`을 덮지 않게 한다. */
-.external-demo-actions-list > [hidden] {
-  display: none !important;
-}
-
-.external-demo-actions-list > a {
-  border-color: var(--minui-accent);
-  background: var(--minui-accent);
-  color: var(--minui-accent-ink);
-}
-
-@media (max-width: 34rem) {
-  .external-demo-actions {
-    position: relative;
-    top: auto;
-    right: auto;
-    flex: none;
-    width: 48px;
-  }
-
-  .external-demo-actions-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    padding: 0;
-    border: 1px solid var(--minui-line-strong);
-    border-radius: 10px;
-    background: var(--minui-surface);
-    color: var(--minui-ink);
-    font: inherit;
-    font-size: 1.25rem;
-    cursor: pointer;
-  }
-
-  .external-demo-actions-list {
-    position: absolute;
-    top: calc(100% + 0.5rem);
-    right: 0;
-    display: none;
-    width: min(13rem, calc(100vw - 1rem));
-    padding: 0.5rem;
-    border: 1px solid var(--minui-line-strong);
-    border-radius: 12px;
-    background: var(--minui-surface);
-  }
-
-  .external-demo-actions[data-open="true"] .external-demo-actions-list {
-    display: grid;
-  }
+/* Studio는 만드는 사람이 쓰는 도구라 버튼을 입력칸 높이에 맞춘다. */
+.studio-handoff .primary-button {
+  min-height: 56px;
+  border-radius: var(--minui-radius);
+  font-size: var(--host-text-l);
 }
 
 /* ── AI가 못 하는 것 (시연용 검증기 페이지) ───────────────────────────── */
 
 .guard {
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
-  padding: 1.2rem;
-  max-width: 68rem;
+  display: grid;
+  gap: 2rem;
+  max-width: 72rem;
   margin: 0 auto;
-}
-
-.guard-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
+  padding: 1rem 1.25rem 4rem;
 }
 
 .guard-head h1 {
-  margin: 0 0 0.4rem;
-  font-size: var(--minui-text-xl);
+  margin: 0.5rem 0;
+  font-size: var(--host-text-title);
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 .guard-back {
-  flex: none;
   min-height: var(--minui-touch-min);
-  padding: 0 0.9rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  color: var(--minui-ink);
+  margin-left: -0.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--minui-radius);
+  background: none;
+  color: var(--minui-ink-2);
   font: inherit;
+  font-size: var(--minui-text-m);
   font-weight: 600;
   cursor: pointer;
 }
 
 .guard-lead {
-  margin: 0;
   max-width: 46rem;
+  margin: 0;
   color: var(--minui-ink-2);
   line-height: 1.6;
 }
@@ -830,67 +689,75 @@ body {
 /* 넓은 화면에서는 나란히, 좁으면 위아래로. 왼쪽이 입력, 오른쪽이 결과다. */
 .guard-body {
   display: grid;
-  gap: 1.2rem;
-  grid-template-columns: minmax(16rem, 22rem) 1fr;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 2.5rem;
   align-items: start;
 }
 
-@media (max-width: 52rem) {
-  .guard-body { grid-template-columns: 1fr; }
+@media (max-width: 63.99rem) {
+  .guard-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .guard-body h2 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.25rem;
   font-size: var(--minui-text-m);
 }
 
 .guard-samples ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: grid;
   gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .guard-sample {
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
   width: 100%;
   min-height: var(--minui-touch-min);
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 12px;
-  background: var(--minui-surface);
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--minui-radius);
+  background: var(--minui-surface-2);
   color: var(--minui-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  display: grid;
-  gap: 0.2rem;
 }
 
 .guard-sample[aria-pressed="true"] {
   border-color: var(--minui-accent);
-  box-shadow: inset 3px 0 0 var(--minui-accent);
+  background: var(--minui-accent-soft);
 }
 
-.guard-sample-name { font-weight: 700; }
+.guard-sample-name {
+  font-weight: 700;
+}
 
 .guard-sample-intent {
   color: var(--minui-ink-2);
   font-size: var(--minui-text-s);
-  line-height: 1.5;
 }
 
-.guard-io { display: grid; gap: 0.5rem; }
+.guard-io {
+  display: grid;
+  gap: 0.75rem;
+}
 
 .guard-input {
   width: 100%;
-  padding: 0.8rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
   border: 1px solid var(--minui-line-strong);
-  border-radius: 12px;
+  border-radius: var(--minui-radius);
   background: var(--minui-surface);
   color: var(--minui-ink);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.95rem;
+  font-family: ui-monospace, Consolas, Menlo, var(--minui-font);
+  font-size: var(--host-text-m);
   line-height: 1.55;
   resize: vertical;
 }
@@ -901,53 +768,40 @@ body {
  */
 .guard-verdict {
   margin: 0;
-  padding: 0.7rem 0.9rem;
-  border-radius: 10px;
-  line-height: 1.6;
+  padding: 0.8rem 1rem;
+  border-radius: var(--minui-radius);
 }
 
 .guard-pass {
-  border: 1px solid var(--minui-accent);
   background: var(--minui-accent-soft);
   color: var(--minui-accent);
 }
 
 .guard-reject {
-  border: 1px solid var(--minui-warn);
   background: var(--minui-warn-soft);
   color: var(--minui-warn);
 }
 
 /* 기계가 쓰는 이름은 작게 뒤에. 로그에서 찾을 때 쓰라고 남긴다. */
 .guard-code {
-  display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 6px;
-  background: var(--minui-surface);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85rem;
+  margin-left: 0.6rem;
+  font-size: var(--host-text-s);
 }
 
 .guard-result {
   margin: 0;
-  display: grid;
-  gap: 0.6rem;
 }
 
 .guard-result > div {
   display: grid;
   gap: 0.15rem;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 10px;
-  background: var(--minui-surface);
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .guard-result dt {
-  color: var(--minui-ink-2);
+  color: var(--minui-ink-3);
   font-size: var(--minui-text-s);
-  font-weight: 700;
 }
 
 .guard-result dd {
@@ -959,17 +813,16 @@ body {
 /* 왜 그 값이 되었는지. 값보다 한 단계 물러나 보인다. */
 .guard-note {
   display: block;
-  margin-top: 0.1rem;
   color: var(--minui-ink-2);
   font-size: var(--minui-text-s);
   font-weight: 400;
-  line-height: 1.5;
 }
 
 .guard-foot {
   color: var(--minui-ink-2);
   font-size: var(--minui-text-s);
-  line-height: 1.6;
 }
 
-.guard-foot p { margin: 0; }
+.guard-foot p {
+  margin: 0;
+}

@@ -158,7 +158,7 @@ export function GuardDemo({ catalog, onBack }: { catalog: MenuCatalog; onBack: (
           {checked && !checked.ok && (
             <p className="guard-verdict guard-reject" role="status">
               <strong>버렸습니다</strong> — {REJECT_TEXT[checked.reason]}
-              <span className="guard-code">{checked.reason}</span>
+              <code className="guard-code">{checked.reason}</code>
             </p>
           )}
 

@@ -1,40 +1,40 @@
 /*
  * MinUI 디자인 토큰.
  *
- * 색과 타입 스케일은 docs/기획안-web.html에서 그대로 가져왔다. 기획 문서와 제품이
- * 같은 시각 언어를 쓰게 하려는 것 — 포트폴리오에서 둘이 따로 놀면 설득력이 떨어진다.
+ * 흰 바탕에 글자가 먼저 보이게 한다. 구역은 상자와 그림자 대신 얇은 선과 여백으로 나누고,
+ * 면을 칠하는 것은 큰 카드와 누를 버튼뿐이다. 그래서 화면에서 칠해진 곳이 곧 누를 곳이다.
+ * 초록은 "누르면 다음으로 가는 것"에만 쓴다. 그림자는 떠 있는 메뉴에만 쓴다.
  *
  * 여기 더해진 것은 접근성 축이다 (기획안 §11.3):
  *   - 터치 타깃 최소 88×88dp (WCAG 권고 44px의 두 배. 고령 사용자 손떨림 고려)
  *   - 글씨 크기 3단계 — 한 배율로 전체가 함께 커진다
  *   - 명도 대비 본문 4.5:1, 큰 글씨 3:1 이상
+ *
+ * 어두운 값도 갖고 있지만, 호스트가 <html data-theme="light">를 주면 쓰지 않는다.
  */
 
 :root {
   /* ── 색 ─────────────────────────────────────────────── */
-  --minui-paper: #eff1f0;
+  --minui-paper: #ffffff;
   --minui-surface: #ffffff;
-  --minui-surface-2: #e5e9e7;
-  --minui-ink: #141d1b;
-  --minui-ink-2: #4a5a56;
-  /*
-   * 기획 문서의 값은 #7C8C87이지만 여기서는 의도적으로 어둡게 바꿨다.
-   * 원래 값은 흰 배경에서 3.52:1로, 문서의 흐린 라벨로는 몰라도 §11.3이 정한
-   * 본문 4.5:1 기준에는 미달한다. 이 색은 계좌번호·날짜처럼 작은 글자에 쓰인다.
-   * 색조는 유지하고 명도만 내려 세 배경(surface/paper/surface-2) 모두에서 4.5:1을 넘긴다.
-   */
-  --minui-ink-3: #5c6c67;
-  --minui-line: #d2dad7;
-  --minui-line-strong: #b3bfbb;
-  --minui-accent: #0b5f52;
+  /* 큰 카드와 누른 자리의 면. */
+  --minui-surface-2: #f2f5f4;
+  --minui-ink: #12181a;
+  --minui-ink-2: #434c50;
+  /* 계좌번호·날짜처럼 작은 글자에 쓴다. 세 배경 모두에서 4.5:1을 넘긴다. */
+  --minui-ink-3: #5f696d;
+  --minui-line: #e3e8e7;
+  --minui-line-strong: #bcc5c4;
+  --minui-accent: #006b4f;
   --minui-accent-ink: #ffffff;
-  --minui-accent-soft: #dceae6;
-  --minui-warn: #8e5416;
-  --minui-warn-soft: #f2e6d6;
-  --minui-crit: #9e3324;
-  --minui-shadow: 0 1px 2px rgba(20, 29, 27, 0.06), 0 8px 24px rgba(20, 29, 27, 0.05);
+  --minui-accent-soft: #e2f3eb;
+  --minui-warn: #855000;
+  --minui-warn-soft: #fdf2df;
+  --minui-crit: #b0261c;
+  /* 떠 있는 메뉴에만 쓴다. 카드에는 쓰지 않는다. */
+  --minui-shadow: 0 0 0 1px rgba(18, 24, 26, 0.06), 0 12px 32px rgba(18, 24, 26, 0.14);
 
-  --minui-font: "Pretendard", "Pretendard Variable", -apple-system,
+  --minui-font: "Pretendard Variable", "Pretendard", -apple-system,
     BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI",
     "Noto Sans KR", sans-serif;
 
@@ -52,6 +52,10 @@
   --minui-touch-min: 88px;
   --minui-card-min-height: calc(7.5rem * var(--minui-scale));
   --minui-radius: 14px;
+  /* 앱 머리글의 탭·전환처럼 작은 조작에 쓴다. */
+  --minui-radius-s: 10px;
+  /* 큰 카드와 화면마다 하나뿐인 큰 버튼. 줄 단위 버튼·입력칸과 한눈에 갈린다. */
+  --minui-radius-card: 22px;
   --minui-gap: 0.75rem;
 }
 

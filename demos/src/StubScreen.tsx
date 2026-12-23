@@ -14,10 +14,13 @@ import type { SiteMeta } from "./sites.js";
 export function StubScreen({
   site,
   menuId,
+  modal = true,
   onBack,
 }: {
   site: SiteMeta;
   menuId: MenuId;
+  /** 화면 전체를 덮는가. 나란히 놓였을 때는 한쪽만 덮으므로 거짓이다. */
+  modal?: boolean;
   onBack: () => void;
 }) {
   const { complete } = useMinUI();
@@ -28,12 +31,12 @@ export function StubScreen({
   }, [complete, menuId]);
 
   return (
-    <div className="screen" role="dialog" aria-modal="true" aria-label={menu?.label ?? "화면"}>
-      <div className="screen-head">
+    <div className="screen" role="dialog" aria-modal={modal} aria-label={menu?.label ?? "화면"}>
+      <div className="screen-header">
         <button type="button" className="screen-back" onClick={onBack}>
           <span aria-hidden="true">←</span> 뒤로
         </button>
-        <h2>{menu?.label}</h2>
+        <h2 className="screen-title">{menu?.label}</h2>
       </div>
       <div className="screen-body">
         <dl className="meta">
@@ -56,7 +59,7 @@ export function StubScreen({
             </>
           )}
         </dl>
-        <button type="button" className="primary" onClick={onBack}>
+        <button type="button" className="primary-button" onClick={onBack}>
           돌아가기
         </button>
       </div>

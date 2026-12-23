@@ -41,12 +41,11 @@
 }
 
 .minui-root[data-support-level="standard"] .minui-home {
-  gap: calc(var(--minui-gap) * 0.65);
+  gap: calc(var(--minui-gap) * 0.85);
 }
 
 .minui-root[data-support-level="standard"] .minui-home > :is(.minui-card) {
   min-height: calc(var(--minui-touch-min) * 1.35);
-  padding: 0.75rem;
 }
 
 /* 카드가 5~6장이면 2열에서 세로가 길어진다. 한 화면 규칙을 지키려면
@@ -66,23 +65,22 @@
 /* ── 카드 ──────────────────────────────────────────────── */
 
 .minui-card {
-  /* 카드 안의 큰 숫자가 카드 폭을 기준으로 줄어들 수 있게 한다. */
+  /* 카드 안의 큰 글자가 카드 폭을 기준으로 줄어들 수 있게 한다. */
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  /* 내용을 세로 가운데로 모은다. 위로 붙이면 답이 없는 카드가 비어 보이고,
-     아래로 붙이면 이름과 답이 멀어져 한 덩어리로 읽히지 않는다. */
-  justify-content: center;
-  gap: 0.35rem;
+  /* 그림은 위에, 이름과 답은 아래에 붙여 한 덩어리로 읽히게 한다. 남는 높이는 그 사이로 간다. */
+  justify-content: flex-end;
+  gap: 0.3rem;
   min-width: var(--minui-touch-min);
   min-height: max(var(--minui-touch-min), var(--minui-card-min-height));
   /* 그리드 칸이 내용 때문에 늘어나지 않게 한다. 긴 이름이 옆 카드를 밀면 안 된다. */
   overflow: hidden;
-  padding: calc(0.9rem * var(--minui-scale));
+  padding: calc(1.05rem * var(--minui-scale));
+  /* 면으로 구분하되 선도 남긴다. 고대비에서는 이 선이 검게 바뀌어 경계가 된다. */
   border: 1px solid var(--minui-line);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
-  box-shadow: var(--minui-shadow);
+  border-radius: var(--minui-radius-card);
+  background: var(--minui-surface-2);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -99,18 +97,36 @@
 }
 
 .minui-card:active {
-  background: var(--minui-surface-2);
+  background: var(--minui-line);
 }
 
 .minui-card-icon {
-  font-size: var(--minui-text-l);
-  line-height: 1;
+  display: block;
+  margin-bottom: auto;
+  padding-bottom: 0.5rem;
+  color: var(--minui-accent);
+  line-height: 0;
+}
+
+.minui-card-icon .minui-icon {
+  width: calc(2.6rem * var(--minui-scale));
+  height: calc(2.6rem * var(--minui-scale));
+  /* 그림의 안쪽 여백만큼 당겨 아래 글자와 왼쪽 끝을 맞춘다. */
+  margin-left: calc(-0.3rem * var(--minui-scale));
+}
+
+.minui-icon {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
 }
 
 .minui-card-label {
-  font-size: var(--minui-text-l);
+  /* 카드가 넓으면 이름도 커진다. 좁아도 큰 글씨 토큰보다 작아지지 않는다. */
+  font-size: clamp(var(--minui-text-l), 14.5cqi, var(--minui-text-xl));
   font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
   /*
    * 긴 이름이 카드 밖으로 새는 것을 막는다.
    *
@@ -146,6 +162,7 @@
   display: block;
   font-size: min(var(--minui-text-xl), 17cqi);
   font-weight: 700;
+  line-height: 1.25;
   color: var(--minui-ink);
   letter-spacing: -0.03em;
 }
@@ -202,10 +219,9 @@
 
 .minui-dock {
   display: flex;
-  gap: var(--minui-gap);
-  padding: var(--minui-gap);
-  border-top: 1px solid var(--minui-line);
-  background: var(--minui-surface);
+  gap: calc(var(--minui-gap) * 0.85);
+  padding: 0 var(--minui-gap) var(--minui-gap);
+  background: var(--minui-paper);
 }
 
 .minui-dock-button {
@@ -215,20 +231,22 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: var(--minui-touch-min);
-  padding: 0 1rem;
+  padding: 0 0.75rem;
   border: 1px solid var(--minui-accent);
-  border-radius: var(--minui-radius);
+  border-radius: var(--minui-radius-card);
   background: var(--minui-accent);
   color: var(--minui-accent-ink);
   font: inherit;
   font-size: var(--minui-text-l);
   font-weight: 700;
+  letter-spacing: -0.03em;
   cursor: pointer;
 }
 
 .minui-dock-button[data-variant="quiet"] {
+  border-color: var(--minui-line-strong);
   background: var(--minui-surface);
-  color: var(--minui-accent);
+  color: var(--minui-ink);
 }
 
 .minui-dock-button:focus-visible {
@@ -258,15 +276,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: var(--minui-gap);
+  padding: 0 1.25rem;
   border-bottom: 1px solid var(--minui-line);
-  background: var(--minui-surface);
 }
 
 .minui-sheet-title {
   margin: 0;
   font-size: var(--minui-text-l);
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
 }
 
 .minui-sheet-close {
@@ -274,27 +293,29 @@
   align-items: center;
   gap: 0.4rem;
   min-height: var(--minui-touch-min);
-  padding: 0 1.1rem;
-  border: 1px solid var(--minui-line-strong);
+  padding: 0 0.75rem;
+  border: 0;
   border-radius: var(--minui-radius);
-  background: var(--minui-surface);
+  background: none;
   color: var(--minui-ink);
   font: inherit;
   font-size: var(--minui-text-m);
   font-weight: 600;
   cursor: pointer;
+  margin-right: -0.75rem;
+  white-space: nowrap;
 }
 
 .minui-sheet-body {
   flex: 1;
   overflow-y: auto;
-  padding: var(--minui-gap);
+  padding: 1.25rem 1.25rem 2rem;
 }
 
 .minui-all-menu-search {
   display: grid;
   gap: 0.4rem;
-  margin: 0 0 1.25rem;
+  margin: 0 0 2rem;
 }
 
 .minui-all-menu-search label {
@@ -327,23 +348,23 @@
 }
 
 .minui-group {
-  margin: 0 0 1.25rem;
+  margin: 0 0 2rem;
 }
 
 .minui-group-name {
-  margin: 0 0 0.5rem;
-  font-size: var(--minui-text-s);
+  margin: 0 0 0.6rem;
+  font-size: var(--minui-text-m);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--minui-ink-3);
+  letter-spacing: -0.02em;
+  color: var(--minui-ink);
 }
 
 /* 갈래 안의 상위메뉴 이름. 묶음 머리이지 누를 것이 아니므로 조용하게 둔다. */
 .minui-subgroup-name {
-  margin: 0.75rem 0 0.35rem;
+  margin: 1rem 0 0.5rem;
   font-size: var(--minui-text-s);
-  font-weight: 700;
-  color: var(--minui-ink-2);
+  font-weight: 600;
+  color: var(--minui-ink-3);
 }
 
 .minui-group-list {
@@ -352,24 +373,36 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  grid-template-columns: minmax(0, 1fr);
 }
 
+/* 줄 목록은 상자에 가두지 않고 얇은 선으로만 나눈다. 큰 카드와 섞여 보이지 않는다. */
 .minui-menu-row {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
   min-height: var(--minui-touch-min);
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--minui-line);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
+  padding: 0;
+  border: 0;
   color: inherit;
   font: inherit;
   font-size: var(--minui-text-m);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
+  border-bottom: 1px solid var(--minui-line);
+}
+
+/* 자동으로 모은 이름은 띄어쓰기 없이 길 수 있다. 옆 버튼을 밀지 않고 줄을 바꾼다. */
+.minui-menu-row-open {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.minui-group-list:has(> li > .minui-menu-row) {
+  gap: 0;
+  border-top: 1px solid var(--minui-line);
 }
 
 .minui-menu-row:focus-visible {
@@ -379,24 +412,15 @@
 
 /*
  * 전체 메뉴 행의 뜻풀이. 행 **아래**에 붙는다 (버튼 밖 — 접근성 이름을 지키려고).
- * 들여쓰기로 어느 행에 딸린 것인지 보이게 한다.
+ * 행 사이의 선이 어느 행에 딸린 것인지 가른다.
  */
 .minui-menu-row-hint {
-  margin: 0.2rem 0 0.1rem;
-  padding: 0 1rem 0 1.75rem;
+  margin: 0.6rem 0 0.1rem;
+  padding: 0;
   font-size: var(--minui-text-s);
   line-height: 1.4;
   color: var(--minui-ink-2);
   overflow-wrap: anywhere;
-}
-
-/* 출처가 있는 설명과 기본 설명을 섞어 보이지 않게 하는 짧은 표지다. */
-.minui-menu-row-hint-kind {
-  display: block;
-  margin-bottom: 0.12rem;
-  color: var(--minui-ink-3);
-  font-size: var(--minui-text-xs, var(--minui-text-s));
-  font-weight: 700;
 }
 
 /*
@@ -404,13 +428,12 @@
  *
  * 이 줄은 읽으라고 있는 것이 아니라 <b>확인할 수 있다는 것을 알리려고</b> 있다.
  * 뜻풀이와 같은 무게로 그리면 어르신 화면에서 읽을 것이 두 배가 되고, 그러면
- * 어려운 말을 줄이려던 기능이 읽을 것을 늘리는 기능이 된다. 그래서 왼쪽 선 하나로
- * 묶고 글자를 낮춘다.
+ * 어려운 말을 줄이려던 기능이 읽을 것을 늘리는 기능이 된다. 그래서 색을 낮춘다.
  */
 .minui-menu-row-source {
   margin: 0.1rem 0 0.2rem;
-  padding: 0 1rem 0 1.75rem;
-  font-size: var(--minui-text-xs, var(--minui-text-s));
+  padding: 0;
+  font-size: var(--minui-text-s);
   line-height: 1.45;
   color: var(--minui-ink-3);
   overflow-wrap: anywhere;
@@ -448,9 +471,8 @@
   display: block;
   width: 100%;
   min-height: var(--minui-touch-min);
-  margin-top: 0.2rem;
-  padding: 0 1rem 0 1.75rem;
-  border: 1px dashed var(--minui-line-strong);
+  padding: 0;
+  border: 0;
   border-radius: var(--minui-radius);
   background: none;
   color: var(--minui-accent);
@@ -479,36 +501,31 @@
    */
   min-width: var(--minui-touch-min);
   min-height: var(--minui-touch-min);
-  padding: 0 0.9rem;
-  border: 1px solid var(--minui-line-strong);
-  /* 알약 모양은 88dp 높이에서 커다란 타원이 된다. 다른 컨트롤과 같은 모서리를 쓴다. */
+  padding: 0 0 0 0.75rem;
+  border: 0;
   border-radius: var(--minui-radius);
-  background: var(--minui-surface);
-  color: var(--minui-ink-2);
+  background: none;
+  color: var(--minui-accent);
   font: inherit;
   font-size: var(--minui-text-s);
   font-weight: 600;
   cursor: pointer;
+  text-align: right;
 }
 
 .minui-menu-row-pin[aria-pressed="true"] {
-  background: var(--minui-accent-soft);
-  border-color: var(--minui-accent);
-  color: var(--minui-accent);
+  color: var(--minui-ink-2);
 }
 
 /* ── 홈 카드 직접 편집 ─────────────────────────────────── */
 
-.minui-card-order,
-.minui-card-picker {
+.minui-card-order {
   margin: 0;
   padding: 0;
-}
-
-.minui-card-order {
   display: grid;
-  gap: 0.5rem;
+  gap: 0;
   list-style-position: inside;
+  border-top: 1px solid var(--minui-line);
 }
 
 .minui-card-order li {
@@ -517,26 +534,25 @@
   justify-content: space-between;
   gap: 0.65rem;
   min-height: var(--minui-touch-min);
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--minui-line);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
+  padding: 0;
+  border: 0;
   font-weight: 700;
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .minui-card-order li > div {
   display: flex;
-  gap: 0.35rem;
+  flex: none;
 }
 
 .minui-card-order button {
   min-width: var(--minui-touch-min);
-  min-height: calc(var(--minui-touch-min) * 0.75);
+  min-height: var(--minui-touch-min);
   padding-inline: 0.55rem;
-  border: 1px solid var(--minui-line-strong);
+  border: 0;
   border-radius: var(--minui-radius);
-  background: var(--minui-surface);
-  color: var(--minui-ink);
+  background: none;
+  color: var(--minui-accent);
   font: inherit;
   font-size: var(--minui-text-s);
   font-weight: 700;
@@ -550,16 +566,22 @@
   gap: 0.75rem;
   width: 100%;
   min-height: var(--minui-touch-min);
-  padding: 0.65rem 0.9rem;
+  padding: 0.65rem 1rem;
   border: 1px solid var(--minui-line);
   border-radius: var(--minui-radius);
-  background: var(--minui-surface);
+  background: var(--minui-surface-2);
   color: var(--minui-ink);
   font: inherit;
   font-size: var(--minui-text-m);
   font-weight: 700;
   text-align: left;
   cursor: pointer;
+  margin: 0;
+}
+
+.minui-card-picker span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .minui-card-picker span:last-child {
@@ -567,6 +589,7 @@
   font-size: var(--minui-text-s);
   font-weight: 600;
   text-align: right;
+  flex: none;
 }
 
 .minui-card-picker[aria-pressed="true"] {
@@ -597,6 +620,8 @@
   border: 1px solid var(--minui-accent);
   background: var(--minui-accent);
   color: var(--minui-accent-ink);
+  border-radius: var(--minui-radius-card);
+  font-size: var(--minui-text-l);
 }
 
 .minui-card-editor-reset {
@@ -605,7 +630,13 @@
   color: var(--minui-ink-2);
 }
 
-.minui-card-editor-save:disabled,
+.minui-card-editor-save:disabled {
+  border-color: var(--minui-line);
+  background: var(--minui-surface-2);
+  color: var(--minui-ink-3);
+  cursor: default;
+}
+
 .minui-card-editor-reset:disabled,
 .minui-card-order button:disabled {
   cursor: default;
@@ -621,15 +652,16 @@
   gap: 0.6rem;
   width: 100%;
   min-height: calc(var(--minui-touch-min) * 1.4);
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
   border: 1px solid var(--minui-accent);
-  border-radius: var(--minui-radius);
+  border-radius: var(--minui-radius-card);
   background: var(--minui-accent);
   color: var(--minui-accent-ink);
   font: inherit;
   font-size: var(--minui-text-l);
   font-weight: 700;
   cursor: pointer;
+  letter-spacing: -0.03em;
 }
 
 /* 마이크가 열려 있다는 것은 색만으로 알리지 않는다. 버튼 글자도 함께 바뀌고
@@ -649,8 +681,9 @@
 
 .minui-search-form {
   display: grid;
-  gap: 0.4rem;
-  margin-bottom: 1.25rem;
+  gap: 0;
+  margin-bottom: 2rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .minui-search-row {
@@ -675,10 +708,10 @@
   min-height: var(--minui-touch-min);
   min-width: var(--minui-touch-min);
   padding: 0 1rem;
-  border: 1px solid var(--minui-accent);
+  border: 1px solid var(--minui-line-strong);
   border-radius: var(--minui-radius);
   background: var(--minui-surface);
-  color: var(--minui-accent);
+  color: var(--minui-ink);
   font: inherit;
   font-size: var(--minui-text-m);
   font-weight: 700;
@@ -690,32 +723,33 @@
   min-height: var(--minui-touch-min);
   margin-top: 0.7rem;
   padding: 0.6rem 1rem;
-  border: 1px dashed var(--minui-line-strong);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
-  color: var(--minui-ink-2);
-  font: inherit;
-  font-size: var(--minui-text-m);
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-/* 후보는 큰 버튼으로. 자동 실행하지 않고 사용자가 고른다 (기획안 F4). */
-.minui-candidate {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  width: 100%;
-  min-height: var(--minui-touch-min);
-  padding: 0.6rem 1rem;
   border: 1px solid var(--minui-line-strong);
   border-radius: var(--minui-radius);
   background: var(--minui-surface);
+  color: var(--minui-ink);
+  font: inherit;
+  font-size: var(--minui-text-m);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* 후보는 홈 카드와 같은 면의 큰 버튼으로. 자동 실행하지 않고 사용자가 고른다 (기획안 F4). */
+.minui-candidate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: var(--minui-touch-min);
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--minui-line);
+  border-radius: var(--minui-radius-card);
+  background: var(--minui-surface-2);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  justify-content: center;
 }
 
 .minui-candidate:focus-visible,
@@ -730,6 +764,8 @@
 .minui-candidate-label {
   font-size: var(--minui-text-l);
   font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
 }
 
 /*
@@ -752,8 +788,7 @@
 
 .minui-scale-control {
   display: flex;
-  gap: 0.4rem;
-  align-items: center;
+  gap: 0.5rem;
 }
 
 /* 88dp 규칙에 예외를 두지 않는다. 이 버튼도 사용자가 손가락으로 눌러야 하는 물건이고,
@@ -763,12 +798,13 @@
   min-height: var(--minui-touch-min);
   padding: 0 0.6rem;
   border: 1px solid var(--minui-line-strong);
-  border-radius: 10px;
+  border-radius: var(--minui-radius);
   background: var(--minui-surface);
   color: var(--minui-ink-2);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  flex: 1;
 }
 
 .minui-scale-button[aria-pressed="true"] {
@@ -855,17 +891,17 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0;
+  border-top: 1px solid var(--minui-line);
 }
 
 .minui-reason {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--minui-line);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
+  padding: 0.9rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .minui-reason-label {
@@ -887,15 +923,24 @@
   color: var(--minui-ink-2);
 }
 
+/* 화면 전체에 대한 안내는 첫 묶음과 떨어뜨린다. */
+.minui-sheet-body > .minui-note {
+  margin-bottom: 1.5rem;
+}
+
 .minui-learned {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--minui-line);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--minui-line);
+}
+
+.minui-group-list:has(> .minui-learned) {
+  gap: 0;
+  border-top: 1px solid var(--minui-line);
 }
 
 /* 사용자가 실제로 한 말이다. 목록에서 이것이 먼저 보여야 자기 말이라고 알아본다. */
@@ -972,13 +1017,23 @@
   display: flex;
   flex-direction: column;
   gap: var(--minui-gap);
-  padding: 1.25rem 1rem 1.5rem;
+  padding: 2rem 1.25rem 1.5rem;
 }
 
 .minui-onboarding-step {
   margin: 0;
   color: var(--minui-ink-3);
   font-size: var(--minui-text-s);
+}
+
+.minui-onboarding .minui-sheet-title {
+  margin-bottom: 0.75rem;
+  font-size: var(--minui-text-xl);
+}
+
+/* 제목은 스크린리더에 질문이 바뀐 것을 알리려고 초점을 받는다. 누를 것이 아니라 테두리는 두지 않는다. */
+.minui-onboarding .minui-sheet-title:focus {
+  outline: none;
 }
 
 .minui-onboarding-list {
@@ -999,18 +1054,19 @@
   box-sizing: border-box;
   width: 100%;
   min-height: var(--minui-touch-min);
-  padding: 1rem;
+  padding: 1.1rem 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   align-items: flex-start;
   text-align: left;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
+  border: 1px solid var(--minui-line);
+  border-radius: var(--minui-radius-card);
+  background: var(--minui-surface-2);
   color: var(--minui-ink);
   font: inherit;
   cursor: pointer;
+  justify-content: center;
 }
 
 .minui-onboarding-choice:hover,
@@ -1019,8 +1075,10 @@
 }
 
 .minui-onboarding-choice-label {
-  font-size: var(--minui-text-m);
+  font-size: var(--minui-text-l);
   font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
 }
 
 .minui-onboarding-choice-detail {
@@ -1058,15 +1116,15 @@
  * 작게 만들면 손떨림이 있는 사람에게는 없는 것과 같다.
  */
 .minui-next-steps {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--minui-line);
+  margin-top: 2rem;
+  padding-top: 0;
 }
 
 .minui-next-steps-title {
-  margin: 0 0 0.5rem;
-  color: var(--minui-ink-2);
-  font-size: var(--minui-text-s);
+  margin: 0 0 0.6rem;
+  color: var(--minui-ink);
+  font-size: var(--minui-text-m);
+  font-weight: 700;
 }
 
 .minui-next-steps-list {
@@ -1075,30 +1133,31 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0;
+  border-top: 1px solid var(--minui-line);
 }
 
 .minui-next-step {
   box-sizing: border-box;
   width: 100%;
   min-height: var(--minui-touch-min);
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   text-align: left;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
+  border: 0;
+  background: none;
   color: var(--minui-ink);
   font: inherit;
   cursor: pointer;
+  border-bottom: 1px solid var(--minui-line);
 }
 
-.minui-next-step:hover,
-.minui-next-step:focus-visible {
-  border-color: var(--minui-accent);
+.minui-next-step:hover .minui-next-step-label {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .minui-next-step-label {
@@ -1121,8 +1180,8 @@
  * 조용한 줄로 남는다.
  */
 .minui-safety {
-  margin: var(--minui-gap) 0;
-  padding: calc(var(--minui-gap) * 0.8);
+  margin: 0;
+  padding: 1rem 1.1rem;
   border: 1px solid var(--minui-warn);
   border-radius: var(--minui-radius);
   background: var(--minui-warn-soft);
@@ -1160,7 +1219,6 @@
 }
 
 .minui-safety-notice {
-  padding-left: calc(var(--minui-gap) * 0.5 + 3px);
   color: var(--minui-ink-2);
 }
 
@@ -1195,7 +1253,7 @@
 
 .minui-contrast-control {
   display: flex;
-  gap: var(--minui-gap);
+  gap: 0.5rem;
 }
 
 /*
@@ -1231,15 +1289,14 @@
 /* ── 출처 배지 (AI-8) ──────────────────────────────────────────────────── */
 
 /*
- * `.minui-menu-row-hint-kind`를 대신한다. 자리와 무게는 그대로 두고 — 이 줄은
- * 읽으라고 있는 것이 아니라 **어디서 온 말인지 알리려고** 있다 — `AI`일 때만
- * 눈에 걸리게 한다.
+ * 이 줄은 읽으라고 있는 것이 아니라 **어디서 온 말인지 알리려고** 있다.
+ * `AI`일 때만 눈에 걸리게 한다.
  */
 .minui-provenance {
   display: block;
   margin-bottom: 0.12rem;
   color: var(--minui-ink-3);
-  font-size: var(--minui-text-xs, var(--minui-text-s));
+  font-size: var(--minui-text-s);
   font-weight: 700;
 }
 
@@ -1265,8 +1322,8 @@
   display: grid;
   gap: 0.25rem;
   margin: 0 0 var(--minui-gap);
-  padding: calc(var(--minui-gap) * 0.7);
-  border: 1px dashed var(--minui-warn);
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--minui-warn);
   border-radius: var(--minui-radius);
   background: var(--minui-warn-soft);
   font-size: var(--minui-text-s);
@@ -1307,10 +1364,8 @@
   display: grid;
   gap: 0.2rem;
   margin: 0 0 var(--minui-gap);
-  padding: calc(var(--minui-gap) * 0.7);
-  border: 1px solid var(--minui-line-strong);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface-2);
+  padding: 0;
+  border: 0;
 }
 
 .minui-heard-as-mark {

@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { AdaptationSheet } from "./AdaptationSheet.js";
 import { AllMenuSheet } from "./AllMenuSheet.js";
 import { HomeCardEditor } from "./HomeCardEditor.js";
+import { Icon } from "./Icon.js";
 import { MenuCard } from "./MenuCard.js";
 import { VoiceSearchSheet, type SttLike } from "./VoiceSearchSheet.js";
 import { useMinUI } from "./useMinUI.js";
@@ -107,7 +108,7 @@ export function MinUIHome({
             setSheet("search");
           }}
         >
-          <span aria-hidden="true">🎤</span> 말로 찾기
+          <Icon name="mic" /> 말로 찾기
         </button>
         <button
           type="button"
@@ -118,7 +119,7 @@ export function MinUIHome({
             setSheet("menus");
           }}
         >
-          <span aria-hidden="true">☰</span> 전체 메뉴
+          <Icon name="menu" /> 전체 메뉴
         </button>
       </div>
 

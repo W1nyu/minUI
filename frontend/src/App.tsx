@@ -171,16 +171,19 @@ function AppInner({
                   : undefined
               }
             />
-            <main className="app-body">
-              {mode === "minui" ? <MinUIShell {...(stt ? { stt } : {})} /> : <ClassicShell />}
-            </main>
-            {openMenuId && (
-              <Screen
-                menuId={openMenuId}
-                prefill={prefill}
-                onBack={() => setOpenMenuId(null)}
-              />
-            )}
+            {/* 시트와 기능 화면은 이 안에서만 뜬다. PC에서 머리글을 덮지 않게 하려는 것이다. */}
+            <div className="app-stage">
+              <main className="app-body">
+                {mode === "minui" ? <MinUIShell {...(stt ? { stt } : {})} /> : <ClassicShell />}
+              </main>
+              {openMenuId && (
+                <Screen
+                  menuId={openMenuId}
+                  prefill={prefill}
+                  onBack={() => setOpenMenuId(null)}
+                />
+              )}
+            </div>
         </div>
       </BankProvider>
     </MinUIProvider>
@@ -190,7 +193,7 @@ function AppInner({
 /**
  * 시연에만 필요한 원장 초기화·계정 로그아웃·나가기 도구.
  *
- * <p>넓은 화면에서는 프레임 밖에 항상 두고, 좁은 화면에서는 48px 햄버거 하나만 남긴다.
+ * <p>넓은 화면에서는 머리글 오른쪽에 항상 두고, 좁은 화면에서는 48px 햄버거 하나만 남긴다.
  * 펼친 뒤에만 메뉴가 앱 위에 놓여 홈 카드와 이체 흐름을 평소에는 가리지 않는다.
  */
 function DemoTools({
@@ -205,7 +208,7 @@ function DemoTools({
 
   return (
     <nav
-      className="demo-tools"
+      className="demo-tools host-tools"
       aria-label="시연 도구"
       data-demo-chrome="true"
       data-open={open}
@@ -215,15 +218,15 @@ function DemoTools({
     >
       <button
         type="button"
-        className="demo-tools-toggle"
+        className="host-tools-toggle"
         aria-label={open ? "시연 도구 닫기" : "시연 도구 열기"}
         aria-controls={menuId}
         aria-expanded={open}
         onClick={() => setOpen((visible) => !visible)}
       >
-        <span aria-hidden="true">☰</span>
+        <span aria-hidden="true" />
       </button>
-      <div className="demo-tools-list" id={menuId}>
+      <div className="host-tools-list" id={menuId}>
         <DemoLedgerNotice
           {...(onReset ? { onReset } : {})}
           onComplete={() => setOpen(false)}
@@ -264,8 +267,8 @@ function ModeSwitch({
   demoTools?: ReactNode;
 }) {
   return (
-    <header className="app-bar">
-      <p className="app-bar-title">
+    <header className="app-bar host-header">
+      <p className="app-bar-title host-brand">
         미니 은행 <span>데모</span>
       </p>
       {/*
@@ -274,7 +277,7 @@ function ModeSwitch({
         DOM에도 남긴다 (`services/smoke/src/a11y.ts`).
       */}
       <div
-        className="mode-switch"
+        className="mode-switch host-switch"
         role="group"
         aria-label="화면 방식"
         data-demo-chrome="true"

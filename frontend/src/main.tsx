@@ -9,6 +9,7 @@ import { SttBridge } from "./instrumentation/SttBridge.js";
 import { TaskRecorderProvider } from "./instrumentation/TaskRecorder.js";
 import { makeStt } from "./stt.js";
 
+import "@minui/host-ui/base.css";
 import "@minui/react/tokens.css";
 import "@minui/react/minui.css";
 import "./app.css";

@@ -1,3 +1,4 @@
+import { Icon } from "./Icon.js";
 import { useMinUI } from "./useMinUI.js";
 
 /**
@@ -37,7 +38,7 @@ export function SpeakButton({ text, label }: SpeakButtonProps) {
         아이콘만 두지 않는다. 스피커 그림 하나는 "음소거"로도 읽히고, 무엇보다
         아이콘의 뜻은 배워야 아는 것이다. 이 앱의 사용자에게 그 배움을 요구하지 않는다.
       */}
-      <span aria-hidden="true">🔊</span>
+      <Icon name="speaker" />
       <span className="minui-speak-text">읽어 주기</span>
     </button>
   );

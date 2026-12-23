@@ -1,115 +1,33 @@
 /*
- * 데모 은행 앱 스타일.
+ * 미니은행 데모 스타일.
  *
- * MinUI 모드의 카드는 @minui/react가 그리고, 여기서는 앱 껍데기와
- * 기본 UI 모드(대조군), 기능 화면을 담당한다.
+ * MinUI 모드의 카드는 @minui/react가 그리고, 글꼴과 머리글처럼 금융사 데모와 똑같은 것은
+ * shared/host-ui에 있다. 여기서는 기본 UI 모드(대조군)와 기능 화면을 담당한다.
  *
  * 두 모드가 같은 색·같은 서체를 쓴다. 대조군을 시각적으로 불리하게 만들면
  * §12의 비교에서 "무엇이 차이를 만들었는가"를 말할 수 없게 된다.
  * 달라지는 것은 오직 밀도와 단계 수다.
  */
 
-* {
-  box-sizing: border-box;
-}
+/* ── 앱 틀 ─────────────────────────────────────────────── */
 
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-}
-
-body {
-  background: var(--minui-surface-2);
-  color: var(--minui-ink);
-  font-family: var(--minui-font);
-  -webkit-font-smoothing: antialiased;
-  word-break: keep-all;
-}
-
-:focus-visible {
-  outline: 3px solid var(--minui-accent);
-  outline-offset: 2px;
-}
-
-/* ── 앱 프레임 ─────────────────────────────────────────── */
-/* 데스크톱에서도 휴대폰 폭으로 고정한다. 이 UI가 실제로 놓이는 자리를 보여주는 편이
-   화면을 넓게 쓰는 것보다 정직하다. */
-
-/* 데스크톱에서도 휴대폰 폭으로 고정한다. @minui/react의 전체 메뉴 시트도
-   이 폭을 따르도록 프레임 폭을 토큰으로 알려 준다. */
-:root {
-  --minui-frame-width: 26rem;
-}
-
-.app {
+.app-stage {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  max-width: var(--minui-frame-width);
-  margin: 0 auto;
-  background: var(--minui-paper);
-  box-shadow: 0 0 0 1px var(--minui-line);
-  overflow: hidden;
+  min-height: 0;
 }
 
 .app-body {
   flex: 1;
-  min-height: 0;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
 }
 
-/*
- * 의견 링크는 화면 테두리다 — 내용과 함께 스크롤되지 않는다.
- * `app-body` 안에 두면 홈의 자기 스크롤과 겹쳐 카드 목록을 가로막는다.
- */
-.feedback-trigger {
-  flex: none;
-  min-height: var(--minui-touch-min);
-  border: 0;
-  border-top: 1px solid var(--minui-line);
-  background: var(--minui-surface);
-  color: var(--minui-ink-2);
-  font: inherit;
-  font-size: var(--minui-text-s);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.loading {
-  padding: 2rem;
-  text-align: center;
-  color: var(--minui-ink-3);
-}
-
-/* ── 모드 스위치 ───────────────────────────────────────── */
-
-/*
- * 데모 하네스의 껍데기다. 제품 UI가 아니라 그것을 담는 액자이므로 조용해야 한다.
- * (전에는 배경을 --minui-ink로 뒀는데, ink는 글자색 토큰이라 다크 테마에서
- *  바가 통째로 밝아지며 아래 화면과 따로 놀았다.)
- */
-.app-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6rem 0.75rem;
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  border-bottom: 1px solid var(--minui-line);
-}
-
-.app-bar-title {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.app-body > * {
+  flex: 1 0 auto;
 }
 
 .app-bar-title span {
@@ -117,51 +35,80 @@ body {
   font-weight: 500;
 }
 
-.mode-switch {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--minui-surface-2);
+@media (max-width: 63.99rem) {
+  .app-bar {
+    gap: 0.5rem;
+    padding-right: 0.25rem;
+  }
+
+  .app-bar-title {
+    font-size: var(--host-text-l);
+  }
+
+  .app-bar .host-switch {
+    margin-left: auto;
+  }
+
+  .app-bar .host-switch button {
+    padding: 0 0.7rem;
+  }
+
+  .app-bar .host-tools {
+    margin-left: 0;
+  }
 }
 
-.mode-switch button {
-  min-height: 36px;
-  padding: 0 0.85rem;
-  border: none;
-  border-radius: 999px;
-  background: none;
-  color: var(--minui-ink-2);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
+/* 이름이 줄바꿈되느니 "데모"를 접는다. 시연이라는 말은 로그인 화면에도 있다. */
+@media (max-width: 25.99rem) {
+  .app-bar-title span {
+    display: none;
+  }
 }
 
-.mode-switch button[aria-pressed="true"] {
-  background: var(--minui-accent);
-  color: var(--minui-accent-ink);
+/*
+ * PC에서도 앱은 휴대폰 폭으로 둔다. 이 화면이 실제로 놓이는 자리가 휴대폰이고,
+ * 사용자 테스트도 그 폭에서 두 모드를 비교한다. 머리글만 창 전체를 쓴다.
+ */
+@media (min-width: 64rem) {
+  .app-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .app-bar .host-tools {
+    justify-self: end;
+  }
+
+  .app-bar .host-switch button {
+    min-width: 8rem;
+  }
+
+  .app-stage {
+    position: relative;
+    contain: layout;
+    width: var(--minui-frame-width);
+    margin: 0 auto;
+    border-right: 1px solid var(--minui-line);
+    border-left: 1px solid var(--minui-line);
+    overflow: hidden;
+  }
+
+  .app-stage > * {
+    --minui-frame-width: none;
+  }
 }
 
-/* ── MinUI 모드 헤더 ───────────────────────────────────── */
+/* ── MinUI 모드 머리 ───────────────────────────────────── */
 
-/* 글씨 크기 버튼이 88dp를 지키면 인사말과 한 줄에 들어가지 않는 폭이 생긴다.
-   줄이는 대신 줄바꿈을 허용한다 — 터치 영역 쪽이 양보할 수 없는 조건이다. */
 .minui-greeting {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: var(--minui-gap);
-  border-bottom: 1px solid var(--minui-line);
-  background: var(--minui-surface);
+  padding: 1.25rem calc(var(--minui-gap) + 0.25rem) 0.35rem;
 }
 
 .minui-greeting-text {
   margin: 0;
-  font-size: var(--minui-text-m);
   color: var(--minui-ink-2);
+  font-size: var(--minui-text-l);
+  letter-spacing: -0.03em;
 }
 
 .minui-greeting-text strong {
@@ -174,75 +121,87 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  background: var(--minui-surface-2);
-  font-size: 0.9rem;
+  font-size: var(--host-text-m);
 }
 
 .classic-body {
   flex: 1;
-  overflow-y: auto;
-  padding: 0.75rem;
   display: grid;
-  gap: 0.75rem;
   align-content: start;
+  padding: 1rem 1.25rem 1.5rem;
 }
 
 .classic-banner {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 10px;
-  background: var(--minui-accent-soft);
-  color: var(--minui-accent);
-  font-size: 0.85rem;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--minui-radius);
+  background: var(--minui-surface-2);
+  color: var(--minui-ink);
+  font-size: var(--host-text-s);
   font-weight: 600;
 }
 
 .classic-banner-tag {
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  background: var(--minui-accent);
-  color: var(--minui-accent-ink);
-  font-size: 0.7rem;
+  flex: none;
+  color: var(--minui-accent);
+  font-weight: 700;
 }
 
 .classic-account {
-  padding: 0.9rem;
-  border-radius: 12px;
-  background: var(--minui-surface);
-  border: 1px solid var(--minui-line);
+  padding: 1.5rem 0;
 }
 
 .classic-account-name {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--host-text-l);
+  font-weight: 600;
 }
 
 .classic-account-number {
-  margin: 0.15rem 0 0.5rem;
+  margin: 0.1rem 0 0.4rem;
   color: var(--minui-ink-3);
-  font-size: 0.8rem;
+  font-size: var(--host-text-s);
 }
 
 .classic-account-balance {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: var(--host-text-title);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}
+
+/* 누르는 자리는 88px을 지키되, 글자 위아래로 생기는 빈 곳은 옆의 여백과 겹쳐 접는다. */
+.classic-account-more {
+  margin: -1.1rem 0 -0.9rem;
+}
+
+.classic-account-more button {
+  min-height: var(--minui-touch-min);
+  padding: 0 0.75rem;
+  margin-left: calc(0.75rem * -1);
+  border: 0;
+  background: none;
+  color: var(--minui-accent);
+  font-family: inherit;
+  font-size: var(--minui-text-s);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .classic-account-actions {
   display: flex;
   gap: 0.5rem;
-  margin-top: 0.75rem;
+  margin-top: 1rem;
 }
 
 .classic-account-actions button {
   flex: 1;
-  min-height: 40px;
+  min-height: 48px;
   border: 1px solid var(--minui-line-strong);
-  border-radius: 8px;
+  border-radius: var(--minui-radius-s);
   background: var(--minui-surface);
   color: var(--minui-ink);
   font: inherit;
@@ -250,49 +209,55 @@ body {
   cursor: pointer;
 }
 
+.classic-account-actions button:first-child {
+  border-color: var(--minui-accent);
+  background: var(--minui-accent);
+  color: var(--minui-accent-ink);
+}
+
 .classic-section-title {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--host-text-l);
   font-weight: 700;
-  color: var(--minui-ink-2);
 }
 
 .classic-quick,
-.classic-notice,
-.classic-category {
-  padding: 0.9rem;
-  border-radius: 12px;
-  background: var(--minui-surface);
-  border: 1px solid var(--minui-line);
+.classic-notice {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--minui-line);
 }
 
 .classic-quick-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.4rem;
-  margin: 0.7rem 0 0;
+  gap: 0.5rem;
+  margin: 0.8rem 0 0;
   padding: 0;
   list-style: none;
 }
 
 .classic-quick-grid button {
   width: 100%;
-  min-height: 52px;
-  padding: 0.3rem;
-  border: none;
-  border-radius: 8px;
+  min-height: 60px;
+  padding: 0.35rem;
+  border: 0;
+  border-radius: var(--minui-radius-s);
   background: var(--minui-surface-2);
   color: var(--minui-ink);
   font: inherit;
-  font-size: 0.72rem;
-  line-height: 1.25;
+  font-size: var(--host-text-s);
+  font-weight: 500;
+  line-height: 1.3;
   cursor: pointer;
 }
 
 .classic-notice p {
-  margin: 0.5rem 0 0;
-  font-size: 0.85rem;
+  margin: 0.4rem 0 0;
   color: var(--minui-ink-2);
+}
+
+.classic-category {
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .classic-category h3 {
@@ -304,43 +269,44 @@ body {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 42px;
-  border: none;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--host-text-l);
   font-weight: 600;
   cursor: pointer;
 }
 
 .classic-category-list {
-  margin: 0.4rem 0 0;
-  padding: 0;
+  margin: 0;
+  padding: 0 0 0.75rem;
   list-style: none;
-  display: grid;
-  gap: 0.15rem;
 }
 
 .classic-category-list button {
   width: 100%;
-  min-height: 40px;
-  padding: 0 0.6rem;
-  border: none;
-  border-radius: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
   background: none;
   color: var(--minui-ink-2);
   font: inherit;
-  font-size: 0.88rem;
   text-align: left;
   cursor: pointer;
 }
 
 .classic-category-list button:hover {
-  background: var(--minui-surface-2);
+  color: var(--minui-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .classic-tabbar {
+  position: sticky;
+  bottom: 0;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   border-top: 1px solid var(--minui-line);
@@ -348,99 +314,47 @@ body {
 }
 
 .classic-tabbar button {
-  min-height: 52px;
-  border: none;
+  min-height: 56px;
+  border: 0;
   background: none;
   color: var(--minui-ink-3);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: var(--host-text-s);
   font-weight: 600;
   cursor: pointer;
 }
 
 .classic-tabbar button[aria-current="page"] {
-  color: var(--minui-accent);
-}
-
-/* ── 기능 화면 (두 모드 공용) ──────────────────────────── */
-
-.screen {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  max-width: var(--minui-frame-width);
-  margin: 0 auto;
-  background: var(--minui-paper);
   color: var(--minui-ink);
-}
-
-.screen-header {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.7rem 0.75rem;
-  border-bottom: 1px solid var(--minui-line);
-  background: var(--minui-surface);
-}
-
-.screen-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: var(--minui-touch-min);
-  padding: 0 0.9rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  font: inherit;
-  font-size: var(--minui-text-s);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.screen-title {
-  margin: 0;
-  font-size: var(--minui-text-l);
   font-weight: 700;
 }
 
-.screen-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--minui-gap);
-  display: grid;
-  gap: 0.75rem;
-  align-content: start;
-}
+/* ── 기능 화면의 내용 (두 모드 공용) ───────────────────── */
 
-/* 화면마다 바로 해야 할 일을 한 문장으로 먼저 보여 준다. 아래의 ‘이어서 하실 수 있어요’는
+/* 화면마다 바로 해야 할 일을 한 문장으로 먼저 보여 준다. 아래의 ‘이어서 하기’는
    다른 기능으로 가는 길이고, 이것은 지금 진행 중인 일을 끝내는 길이다. */
 .screen-guide {
-  margin: 0;
-  padding: 0.85rem 0.95rem;
-  border: 1px solid var(--minui-accent);
-  border-radius: var(--minui-radius);
-  background: var(--minui-accent-soft);
-  color: var(--minui-ink);
+  margin-bottom: 0.5rem;
+  font-size: var(--minui-text-l);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
 }
 
-.screen-guide p { margin: 0; }
+.screen-guide p {
+  margin: 0;
+}
 
-.screen-guide-title {
-  margin-bottom: 0.2rem !important;
+.screen-guide .screen-guide-title {
   color: var(--minui-accent);
   font-size: var(--minui-text-s);
-  font-weight: 700;
+  letter-spacing: 0;
 }
 
+/* 목록은 상자에 가두지 않고 얇은 선으로만 나눈다. */
 .account-list,
 .tx-list,
 .auto-list {
-  display: grid;
-  gap: 0.6rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -450,11 +364,9 @@ body {
 .tx,
 .auto {
   display: grid;
-  gap: 0.15rem;
-  padding: 0.9rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 12px;
-  background: var(--minui-surface);
+  gap: 0.1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .account-name,
@@ -468,8 +380,8 @@ body {
 .tx-date,
 .auto-when,
 .tx-balance {
-  font-size: var(--minui-text-s);
   color: var(--minui-ink-3);
+  font-size: var(--minui-text-s);
 }
 
 .account-balance,
@@ -477,46 +389,148 @@ body {
 .auto-amount {
   font-size: var(--minui-text-l);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+}
+
+.account-balance {
+  font-size: var(--minui-text-xl);
+  line-height: 1.3;
+}
+
+/* 누구와·얼마가 한 줄, 언제·남은 돈이 그 아래 한 줄. */
+.tx {
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "party amount"
+    "date balance";
+  column-gap: 1rem;
+  align-items: baseline;
+}
+
+.tx-date {
+  grid-area: date;
+}
+
+.tx-party {
+  grid-area: party;
+}
+
+.tx-amount {
+  grid-area: amount;
+  text-align: right;
+}
+
+.tx-balance {
+  grid-area: balance;
+  text-align: right;
 }
 
 .tx[data-direction="in"] .tx-amount {
   color: var(--minui-accent);
 }
 
-.auto-toggle {
-  justify-self: start;
-  min-height: var(--minui-touch-min);
-  padding: 0 1.1rem;
-  margin-top: 0.4rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  font: inherit;
-  font-size: var(--minui-text-m);
-  font-weight: 600;
-  cursor: pointer;
+.auto {
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  align-items: baseline;
+}
+
+.auto-amount {
+  grid-area: 1 / 2;
+  text-align: right;
 }
 
 .auto-state {
-  font-size: var(--minui-text-s);
+  grid-area: 2 / 2;
   color: var(--minui-ink-3);
+  font-size: var(--minui-text-s);
+  text-align: right;
 }
 
 .auto-state[data-active="false"] {
   color: var(--minui-warn);
+  font-weight: 700;
 }
 
+.auto-toggle {
+  grid-column: 1 / -1;
+}
+
+/* ── 버튼과 입력칸 ─────────────────────────────────────── */
+
+.secondary-button,
+.auto-toggle,
+.feedback-topics button {
+  min-height: var(--minui-touch-min);
+  padding: 0 1.1rem;
+  border: 1px solid var(--minui-line-strong);
+  border-radius: var(--minui-radius);
+  background: var(--minui-surface);
+  color: var(--minui-ink);
+  font: inherit;
+  font-size: var(--minui-text-m);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auto-toggle {
+  margin-top: 0.75rem;
+}
+
+.quiet-link {
+  justify-self: start;
+  min-height: var(--minui-touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--minui-ink-2);
+  font: inherit;
+  font-size: var(--minui-text-m);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  min-width: var(--minui-touch-min);
+  text-align: left;
+}
+
+/* 이름표는 바로 아래 칸에 붙고, 앞 칸과는 떨어진다. */
 .field-label {
+  margin: 0.5rem 0 -0.5rem;
   font-size: var(--minui-text-m);
   font-weight: 700;
 }
 
 .field-note {
   margin: 0;
-  font-size: var(--minui-text-s);
   color: var(--minui-ink-2);
+  font-size: var(--minui-text-s);
+}
+
+.field {
+  width: 100%;
+  min-height: var(--minui-touch-min);
+  padding: 0 1rem;
+  border: 1px solid var(--minui-line-strong);
+  border-radius: var(--minui-radius);
+  background: var(--minui-surface);
+  color: var(--minui-ink);
+  font: inherit;
+  font-size: var(--minui-text-m);
+}
+
+.field::placeholder {
+  color: var(--minui-ink-3);
+}
+
+/* 고르는 칸의 화살표. 기기마다 다른 기본 모양 대신 입력칸과 같은 여백에 둔다. */
+select.field {
+  appearance: none;
+  padding-right: 2.75rem;
+  background: linear-gradient(45deg, transparent 50%, var(--minui-ink-2) 50%) right 1.6rem
+      center / 7px 7px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--minui-ink-2) 50%) right calc(1.6rem - 7px)
+      center / 7px 7px no-repeat,
+    var(--minui-surface);
 }
 
 /*
@@ -529,292 +543,76 @@ body {
 .suggestion {
   width: 100%;
   min-height: var(--minui-touch-min);
-  padding: 0 0.9rem;
-  border: 1px dashed var(--minui-accent);
-  border-radius: 10px;
+  padding: 0 1rem;
+  border: 1px solid var(--minui-accent);
+  border-radius: var(--minui-radius);
   background: var(--minui-accent-soft);
   color: var(--minui-accent);
   font: inherit;
-  font-size: var(--minui-text-s);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.suggestion:focus-visible {
-  outline: 3px solid var(--minui-ink);
-  outline-offset: 2px;
-}
-
-.field {
-  width: 100%;
-  min-height: var(--minui-touch-min);
-  padding: 0 0.9rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: 10px;
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  font: inherit;
   font-size: var(--minui-text-m);
-}
-
-.primary-button {
-  min-height: var(--minui-touch-min);
-  padding: 0 1.2rem;
-  border: 1px solid var(--minui-accent);
-  border-radius: 12px;
-  background: var(--minui-accent);
-  color: var(--minui-accent-ink);
-  font: inherit;
-  font-size: var(--minui-text-l);
   font-weight: 700;
   cursor: pointer;
 }
 
-.primary-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.notice {
-  margin: 0;
-  padding: 0.9rem;
-  border-radius: 12px;
-  background: var(--minui-surface);
-  border: 1px solid var(--minui-line);
-  font-size: var(--minui-text-m);
-  line-height: 1.6;
-}
-
 .error {
   margin: 0;
-  padding: 0.7rem 0.9rem;
-  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  border-radius: var(--minui-radius);
   background: var(--minui-warn-soft);
   color: var(--minui-crit);
   font-size: var(--minui-text-m);
   font-weight: 600;
 }
 
-/* ── 프레임 밖 시연 도구 ───────────────────────────────────────────────── */
-.demo-tools {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 40;
-}
-
-.demo-tools-toggle {
-  display: none;
-}
-
-.demo-tools-list {
-  display: grid;
-  gap: 0.5rem;
-  width: min(13rem, calc(100vw - 2rem));
-}
-
-.demo-data-notice,
-.demo-logout,
-.demo-back-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.25rem;
-  margin: 0;
-  padding: 0 0.7rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: 0.5rem;
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  font: inherit;
-  font-size: var(--minui-text-s);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.demo-data-notice {
-  border-color: var(--minui-warn);
-  color: var(--minui-warn);
-}
-
-.demo-back-link {
-  text-decoration: none;
-}
-
-@media (max-width: 34rem) {
-  .demo-tools {
-    position: relative;
-    top: auto;
-    right: auto;
-    flex: none;
-  }
-
-  .demo-tools-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    padding: 0;
-    border: 1px solid var(--minui-line-strong);
-    border-radius: 0.5rem;
-    background: var(--minui-surface);
-    color: var(--minui-ink);
-    font: inherit;
-    font-size: 1.25rem;
-    cursor: pointer;
-  }
-
-  .demo-tools-list {
-    position: absolute;
-    top: calc(100% + 0.5rem);
-    right: 0;
-    display: none;
-    width: min(13rem, calc(100vw - 1rem));
-    padding: 0.5rem;
-    border: 1px solid var(--minui-line-strong);
-    border-radius: 0.75rem;
-    background: var(--minui-surface);
-  }
-
-  .demo-tools[data-open="true"] .demo-tools-list {
-    display: grid;
-  }
-
-}
-
+/* 실제 금융망이 아니라는 고지. 조용하되 늘 읽을 수 있게 본문 색을 쓴다. */
 .mock-api-note {
-  margin: 0 0 1rem;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 0.7rem;
-  background: var(--minui-accent-soft);
-  color: var(--minui-ink-2);
-  font-size: var(--minui-text-s);
-  line-height: 1.5;
-}
-
-/* ── 공개 배포 의견 ───────────────────────────────────── */
-
-.feedback-sheet { z-index: 60; }
-
-.feedback-body {
-  display: grid;
-  align-content: start;
-  gap: 1.25rem;
-}
-
-.feedback-lead,
-.feedback-section h3,
-.feedback-section label { margin: 0; }
-
-.feedback-lead {
-  color: var(--minui-ink-2);
-  font-size: var(--minui-text-m);
-  line-height: 1.5;
-}
-
-.feedback-section {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.feedback-section h3,
-.feedback-section label {
-  color: var(--minui-ink);
-  font-size: var(--minui-text-m);
-  font-weight: 700;
-}
-
-.feedback-topics { display: grid; gap: 0.5rem; }
-
-.feedback-topics button {
-  min-height: var(--minui-touch-min);
-  padding: 0.65rem 0.9rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  font: inherit;
-  font-size: var(--minui-text-m);
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-.feedback-topics button[aria-pressed="true"] {
-  border-color: var(--minui-accent);
-  background: var(--minui-accent-soft);
-  color: var(--minui-accent);
-}
-
-.feedback-preview {
   margin: 0;
-  padding: 0.85rem;
-  border: 1px solid var(--minui-line);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface-2);
   color: var(--minui-ink-2);
-  font-family: var(--minui-font);
   font-size: var(--minui-text-s);
-  line-height: 1.5;
-  white-space: pre-wrap;
 }
 
-/* ── 이체 최종 확인 ───────────────────────────────────── */
+/* ── 이체 ──────────────────────────────────────────────── */
 
 .transfer-confirmation {
-  display: grid;
-  gap: 0.6rem;
-  margin: 1rem 0;
+  margin: 0;
+  border-top: 1px solid var(--minui-line);
 }
 
 .transfer-confirmation div {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid var(--minui-line);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .transfer-confirmation dt {
-  color: var(--minui-ink-3);
-  font-size: var(--minui-text-s);
-  font-weight: 700;
+  color: var(--minui-ink-2);
+  font-size: var(--minui-text-m);
 }
 
 .transfer-confirmation dd {
-  margin: 0;
-  color: var(--minui-ink);
+  margin: 0 0 0 auto;
   font-size: var(--minui-text-l);
   font-weight: 700;
-}
-
-.recipient-warning {
-  margin: 0;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid var(--minui-warn);
-  border-radius: var(--minui-radius);
-  background: var(--minui-warn-soft);
-  color: var(--minui-ink);
-  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-align: right;
 }
 
 .recipient-check {
   display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.9rem;
   min-height: var(--minui-touch-min);
-  padding: 0.85rem 0.9rem;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--minui-line-strong);
   border-radius: var(--minui-radius);
-  background: var(--minui-surface);
-  color: var(--minui-ink);
   font-size: var(--minui-text-m);
   font-weight: 700;
   line-height: 1.45;
+  cursor: pointer;
 }
 
 .recipient-check:has(input:checked) {
@@ -823,69 +621,33 @@ body {
 }
 
 .recipient-check input {
-  flex: 0 0 auto;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin: 0.05rem 0 0;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
   accent-color: var(--minui-accent);
 }
 
-.secondary-button {
-  width: 100%;
-  min-height: var(--minui-touch-min);
-  margin-top: 0.6rem;
-  border: 1px solid var(--minui-line-strong);
-  border-radius: var(--minui-radius);
-  background: var(--minui-surface);
-  color: var(--minui-ink);
-  font: inherit;
-  font-size: var(--minui-text-m);
+.transfer-done {
+  font-size: var(--minui-text-xl);
   font-weight: 700;
-  cursor: pointer;
-}
-
-.demo-quiet {
-  min-height: var(--minui-touch-min);
-  min-width: var(--minui-touch-min);
-  padding: 0.4rem 0.2rem;
-  border: 0;
-  background: none;
-  color: var(--minui-ink-2);
-  font-family: inherit;
-  font-size: var(--minui-text-s);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-/* ── 잘못 보냈을 때 (F15) ──────────────────────────────────────────────── */
-
-.quiet-link {
-  align-self: flex-start;
-  min-height: var(--minui-touch-min);
-  padding: 0.4rem 0.2rem;
-  border: 0;
-  background: none;
-  color: var(--minui-ink-2);
-  font-family: inherit;
-  font-size: var(--minui-text-s);
-  text-decoration: underline;
-  cursor: pointer;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
 }
 
 .wrong-transfer-help {
-  padding: 0.9rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 12px;
-  background: var(--minui-surface-2);
   display: grid;
-  gap: 0.6rem;
+  gap: 0.75rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--minui-line);
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .wrong-transfer-steps {
-  margin: 0;
-  padding-left: 1.3rem;
   display: grid;
   gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.5rem;
   font-size: var(--minui-text-m);
   line-height: 1.6;
 }
@@ -901,7 +663,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 
 .confirm-head .field-note {
@@ -919,18 +681,15 @@ body {
   color: var(--minui-accent);
   font-size: var(--minui-text-s);
   font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
-/* ── 이번 달 요약 (AI-7) ───────────────────────────────────────────────── */
+/* ── 이번 달 요약 (AI-7) ───────────────────────────────── */
 
 .month-summary {
-  padding: 0.9rem;
-  border: 1px solid var(--minui-line);
-  border-radius: 12px;
-  background: var(--minui-surface);
   display: grid;
   gap: 0.35rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--minui-line);
 }
 
 .month-summary-head {
@@ -938,13 +697,13 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 
 .month-summary-title {
   margin: 0;
   color: var(--minui-ink-2);
-  font-size: var(--minui-text-s);
+  font-size: var(--minui-text-m);
   font-weight: 700;
 }
 
@@ -955,180 +714,222 @@ body {
 .month-summary-line {
   margin: 0;
   font-size: var(--minui-text-l);
-  line-height: 1.5;
+  letter-spacing: -0.02em;
 }
 
-/* ── 은행 앱 크롬의 구조 문법 (DESIGN-apple.md 참고) ────────────────────── */
+/* ── 전체 계좌 조회 ────────────────────────────────────── */
 
-/*
- * **가져온 것은 문법이지 값이 아니다.**
- *
- * `DESIGN-apple.md`는 apple.com을 뜯어 적은 문서다. 거기서 가져온 것은 넷이다 —
- * 8px 배수의 간격 체계, 반경 세 종류 + pill, 카드에 그림자 대신 헤어라인,
- * 누를 때 `scale(0.95)`. 이것들은 **값이 아니라 규칙**이라 이 저장소의 색·크기와
- * 충돌하지 않는다.
- *
- * 안 가져온 것도 그만큼 분명하다.
- *   - **터치 44px** — 이 저장소의 기준은 88px이고 `services/smoke/src/a11y.ts`가
- *     그것을 잰다. 고령 사용자의 손떨림을 고려해 WCAG 권고의 두 배로 정한 값이라
- *     (§11.3), 시각 참고 문서 하나 때문에 내릴 값이 아니다
- *   - **Action Blue #0066cc** — 액센트는 `--minui-accent`(틸) 하나다. 고대비 모드와
- *     어두운 테마가 그 토큰에 맞춰 값을 이미 갖고 있어서, 색을 갈면 그 둘을 다시
- *     맞추고 대비를 다시 재야 한다. 그 문서의 "단일 액센트" 규칙 자체는 지킨다
- *
- * 그래서 아래 토큰은 `--minui-*`를 **덮지 않고 그 위에 얹는다.** 색과 글씨 크기는
- * 여전히 저쪽 것이고, 여기 있는 것은 간격·모서리·눌림뿐이다.
- */
-:root {
-  --bank-space-xs: 8px;
-  --bank-space-sm: 12px;
-  --bank-space-md: 17px;
-  --bank-space-lg: 24px;
-  --bank-space-xl: 32px;
-  --bank-space-section: 48px;
-
-  --bank-radius-sm: 8px;
-  --bank-radius-md: 11px;
-  --bank-radius-lg: 18px;
-  --bank-radius-pill: 9999px;
-
-  /* 그림자가 아니라 선으로 경계를 낸다. 고대비 모드가 이 선을 진하게 만든다. */
-  --bank-hairline: 1px solid var(--minui-line);
+.accounts-total {
+  display: grid;
 }
 
-:root[data-minui-contrast="high"] {
-  --bank-hairline: 2px solid var(--minui-line-strong);
+.accounts-total-label {
+  margin: 0;
+  color: var(--minui-ink-2);
+  font-size: var(--minui-text-m);
 }
 
-/*
- * 누를 때 살짝 들어간다. 그 문서가 문서화한 유일한 움직임이고, 마우스가 없는
- * 화면에서 "눌렸다"를 알리는 가장 값싼 신호다. 움직임을 줄여 달라는 요청은
- * `tokens.css`의 `prefers-reduced-motion` 블록이 이미 전역으로 끈다.
- */
-.login-user:active,
-.login-key:active,
-.account-pick:active {
-  transform: scale(0.95);
+.accounts-total-amount {
+  font-size: var(--minui-text-xl);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
 }
 
-/* ── 로그인 (시연용) ───────────────────────────────────────────────────── */
+/* 읽는 목록이 아니라 고르는 버튼이라 홈 카드와 같은 면을 쓴다. */
+.account-list:has(.account-pick) {
+  display: grid;
+  gap: 0.5rem;
+}
 
-/*
- * 로그인도 **같은 휴대폰 폭** 안에 있다.
- *
- * 앱 프레임(`.app`) 밖에 있는 화면이라 처음에는 화면 전체로 퍼졌다. 키패드가 데스크톱
- * 폭으로 늘어나면 숫자 하나가 500px짜리 띠가 되고, 그것은 실제 기기에서 이 화면이
- * 어떻게 보이는지를 감추는 그림이다 — `.app`이 폭을 고정한 것과 같은 이유다.
- */
+.account-pick {
+  width: 100%;
+  min-height: var(--minui-touch-min);
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--minui-line);
+  border-radius: var(--minui-radius-card);
+  background: var(--minui-surface-2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-pick .account-balance {
+  font-size: var(--minui-text-l);
+}
+
+.account-pick[aria-checked="true"] {
+  border-color: var(--minui-accent);
+  background: var(--minui-accent-soft);
+}
+
+.account-pick[aria-checked="true"] .account-number {
+  color: var(--minui-ink-2);
+}
+
+.accounts-recent {
+  margin-top: 1rem;
+}
+
+.accounts-recent-title {
+  margin: 0;
+  font-size: var(--minui-text-m);
+  font-weight: 700;
+}
+
+/* ── 의견 남기기 ───────────────────────────────────────── */
+
+.feedback-sheet {
+  z-index: 60;
+}
+
+.feedback-lead {
+  margin: 0;
+  color: var(--minui-ink-2);
+  font-size: var(--minui-text-m);
+}
+
+.feedback-section,
+.feedback-topics {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.feedback-section h3 {
+  margin: 0;
+  font-size: var(--minui-text-m);
+}
+
+.feedback-topics button {
+  text-align: left;
+}
+
+.feedback-topics button[aria-pressed="true"] {
+  border-color: var(--minui-accent);
+  background: var(--minui-accent-soft);
+  color: var(--minui-accent);
+}
+
+.feedback-preview {
+  margin: 0;
+  padding: 1rem;
+  border-radius: var(--minui-radius);
+  background: var(--minui-surface-2);
+  color: var(--minui-ink-2);
+  font-family: inherit;
+  font-size: var(--minui-text-s);
+  white-space: pre-wrap;
+}
+
+/* ── 로그인 (시연용) ───────────────────────────────────── */
+
+/* 앱 틀(`.app`) 밖에 있는 화면이라 폭을 직접 휴대폰에 맞춘다. 키패드가 PC 폭으로
+   늘어나면 숫자 하나가 긴 띠가 되어 실제 기기에서의 모습을 가린다. */
 .login {
   display: grid;
   align-content: start;
-  gap: var(--bank-space-lg);
-  padding: var(--bank-space-lg) var(--bank-space-md) var(--bank-space-section);
-  overflow-y: auto;
+  gap: 2rem;
   height: 100%;
   max-width: var(--minui-frame-width);
   margin: 0 auto;
-  background: var(--minui-paper);
-  box-shadow: 0 0 0 1px var(--minui-line);
+  padding: 2.5rem 1.25rem 3rem;
+  overflow-y: auto;
 }
 
-.login-head {
-  display: grid;
-  gap: var(--bank-space-xs);
+@media (min-width: 64rem) {
+  .login {
+    border-right: 1px solid var(--minui-line);
+    border-left: 1px solid var(--minui-line);
+  }
 }
 
 .login-title {
   margin: 0;
   font-size: var(--minui-text-xl);
-  /* 300/400/600/700 사다리 — 500은 그 문서가 일부러 비워 둔 자리다. */
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
 }
 
 .login-lead {
-  margin: 0;
+  margin: 0.25rem 0 0;
   color: var(--minui-ink-2);
   font-size: var(--minui-text-m);
-  line-height: 1.47;
 }
 
 .login-back {
-  justify-self: start;
   min-height: var(--minui-touch-min);
-  padding: 0 var(--bank-space-sm);
-  margin-left: calc(var(--bank-space-sm) * -1);
+  margin: -1.5rem 0 0 -0.75rem;
+  padding: 0 0.75rem;
   border: 0;
+  border-radius: var(--minui-radius);
   background: none;
-  color: var(--minui-accent);
-  font-family: inherit;
+  color: var(--minui-ink-2);
+  font: inherit;
   font-size: var(--minui-text-m);
+  font-weight: 600;
   cursor: pointer;
 }
 
-.login-group {
-  display: grid;
-  gap: var(--bank-space-sm);
-}
-
 .login-group-title {
-  margin: 0;
-  color: var(--minui-ink-3);
-  font-size: var(--minui-text-s);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  margin: 0 0 0.6rem;
+  font-size: var(--minui-text-m);
+  font-weight: 700;
 }
 
 .login-user-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--bank-space-sm);
+  gap: var(--minui-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/*
- * 카드에 그림자를 얹지 않는다 — 그 문서가 그림자를 제품 사진 하나에만 허용한다.
- * 경계는 헤어라인이 낸다. 고대비 모드에서 그림자가 얼룩이 되는 문제와도 방향이 같다.
- */
-.login-user {
-  display: grid;
-  gap: 2px;
-  width: 100%;
+/* 고대비에서 경계가 되도록 선을 남긴다. 홈 카드와 같은 판단이다. */
+.login-user,
+.login-key {
   min-height: var(--minui-touch-min);
-  padding: var(--bank-space-sm) var(--bank-space-md);
-  border: var(--bank-hairline);
-  border-radius: var(--bank-radius-lg);
-  background: var(--minui-surface);
+  border: 1px solid var(--minui-line);
+  background: var(--minui-surface-2);
   color: inherit;
-  font-family: inherit;
-  text-align: left;
+  font: inherit;
   cursor: pointer;
 }
 
+.login-user {
+  display: grid;
+  align-content: center;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: var(--minui-radius-card);
+  text-align: left;
+}
+
 .login-user-name {
-  font-size: var(--minui-text-m);
-  font-weight: 600;
+  font-size: var(--minui-text-l);
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .login-user-meta {
-  color: var(--minui-ink-3);
+  color: var(--minui-ink-2);
   font-size: var(--minui-text-s);
 }
 
 .login-dots {
   display: flex;
   justify-content: center;
-  gap: var(--bank-space-sm);
+  gap: 0.9rem;
   margin: 0;
 }
 
 .login-dots span {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border: 2px solid var(--minui-line-strong);
-  border-radius: var(--bank-radius-pill);
+  border-radius: 50%;
 }
 
 .login-dots span[data-filled="true"] {
@@ -1139,110 +940,38 @@ body {
 .login-keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--bank-space-xs);
+  gap: 0.5rem;
 }
 
 .login-key {
-  min-height: var(--minui-touch-min);
-  border: var(--bank-hairline);
-  border-radius: var(--bank-radius-md);
-  background: var(--minui-surface);
-  color: inherit;
-  font-family: inherit;
-  font-size: var(--minui-text-l);
-  font-weight: 400;
-  cursor: pointer;
+  border-radius: var(--minui-radius);
+  font-size: var(--minui-text-xl);
+  font-weight: 600;
 }
 
 .login-key-quiet {
   font-size: var(--minui-text-m);
-  color: var(--minui-ink-2);
 }
 
 .login-key-blank {
-  border: 0;
-  background: none;
+  visibility: hidden;
+}
+
+/* 누르면 살짝 들어간다. 마우스가 없는 화면에서 눌렸다는 신호다. */
+.login-user:active,
+.login-key:active,
+.account-pick:active {
+  transform: scale(0.95);
 }
 
 /*
- * 시연용이라는 말은 화면에서 사라지지 않는다. 가상 원장 고지 띠·연습 모드 배지와
- * 같은 규칙이다 — 무엇을 보고 있는지 모르는 데모가 제일 나쁘다.
+ * 시연용이라는 말은 화면에서 사라지지 않는다. 가상 원장 고지와 같은 규칙이다 —
+ * 무엇을 보고 있는지 모르는 데모가 제일 나쁘다.
  */
 .login-disclaimer {
   margin: 0;
-  padding: var(--bank-space-sm) var(--bank-space-md);
-  border: var(--bank-hairline);
-  border-radius: var(--bank-radius-md);
-  background: var(--minui-surface-2);
+  padding-top: 1rem;
+  border-top: 1px solid var(--minui-line);
   color: var(--minui-ink-2);
   font-size: var(--minui-text-s);
-  line-height: 1.5;
-}
-
-/* ── 전체 계좌 조회 ────────────────────────────────────────────────────── */
-
-.accounts-total {
-  display: grid;
-  gap: 2px;
-  padding: var(--bank-space-md);
-  border: var(--bank-hairline);
-  border-radius: var(--bank-radius-lg);
-  background: var(--minui-surface);
-}
-
-.accounts-total-label {
-  margin: 0;
-  color: var(--minui-ink-3);
-  font-size: var(--minui-text-s);
-}
-
-.accounts-total-amount {
-  font-size: var(--minui-text-xl);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-/* 고르는 버튼이지만 목록의 한 줄로 보여야 한다 — 생김새는 `.account`를 그대로 쓴다. */
-.account-pick {
-  width: 100%;
-  min-height: var(--minui-touch-min);
-  border-radius: var(--bank-radius-lg);
-  color: inherit;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.account-pick[aria-checked="true"] {
-  border-color: var(--minui-accent);
-  background: var(--minui-accent-soft);
-}
-
-.accounts-recent {
-  display: grid;
-  gap: var(--bank-space-sm);
-  margin-top: var(--bank-space-xs);
-}
-
-.accounts-recent-title {
-  margin: 0;
-  font-size: var(--minui-text-m);
-  font-weight: 600;
-}
-
-.classic-account-more {
-  margin: var(--bank-space-xs) 0 0;
-}
-
-.classic-account-more button {
-  min-height: var(--minui-touch-min);
-  padding: 0 var(--bank-space-sm);
-  margin-left: calc(var(--bank-space-sm) * -1);
-  border: 0;
-  background: none;
-  color: var(--minui-accent);
-  font-family: inherit;
-  font-size: var(--minui-text-s);
-  text-decoration: underline;
-  cursor: pointer;
 }

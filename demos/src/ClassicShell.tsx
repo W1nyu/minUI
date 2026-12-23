@@ -18,7 +18,17 @@ function squash(value: string): string {
   return value.replace(/[\s/·]+/g, "").toLowerCase();
 }
 
-export function ClassicShell({ site }: { site: SiteMeta }) {
+export function ClassicShell({
+  site,
+  spread = false,
+}: {
+  site: SiteMeta;
+  /**
+   * 모든 갈래를 펼쳐 보일 것인가. 넓은 화면에서는 접지 않고 다 펼쳐 메뉴의 실제 분량을
+   * 그대로 보이고, 휴대폰에서는 갈래를 접는다. 메뉴의 이름과 순서는 어느 쪽도 바꾸지 않는다.
+   */
+  spread?: boolean;
+}) {
   /*
    * 여기서 연 메뉴도 엔진을 거친다.
    *
@@ -55,7 +65,7 @@ export function ClassicShell({ site }: { site: SiteMeta }) {
   }, [query, site.catalog]);
 
   return (
-    <div className="classic">
+    <div className="classic" data-spread={spread}>
       <div className="classic-search">
         <label htmlFor={searchId}>메뉴 검색</label>
         <input
@@ -98,23 +108,29 @@ export function ClassicShell({ site }: { site: SiteMeta }) {
         </section>
       ) : (
         groups.map(([category, menus]) => {
-          const expanded = expandedGroup === category;
+          const expanded = spread || expandedGroup === category;
+          const subgroups = expanded ? groupByPath(menus, site.catalog) : [];
           return (
             <section className="classic-group" key={category}>
-              <h2>
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  onClick={() => setExpandedGroup(expanded ? null : category)}
-                >
-                  <span>{category}</span>
-                  <span className="classic-count">{menus.length}</span>
-                </button>
-              </h2>
-              {expanded &&
-                groupByPath(menus, site.catalog).map((group) => (
+              {spread ? (
+                <h3>{category}</h3>
+              ) : (
+                <h2>
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => setExpandedGroup(expanded ? null : category)}
+                  >
+                    <span>{category}</span>
+                    <span className="classic-count">{menus.length}</span>
+                  </button>
+                </h2>
+              )}
+              <div className="classic-group-body" hidden={!expanded}>
+                {subgroups.map((group) => (
                   <div className="classic-subgroup" key={group.heading}>
-                    {group.heading !== "" && (
+                    {/* 펼친 화면에서 묶음이 하나뿐이면 갈래 이름을 한 번 더 적는 셈이라 뺀다. */}
+                    {group.heading !== "" && !(spread && subgroups.length === 1) && (
                       <p className="classic-hit-head">{headingText(group.heading)}</p>
                     )}
                     <ul>
@@ -128,6 +144,7 @@ export function ClassicShell({ site }: { site: SiteMeta }) {
                     </ul>
                   </div>
                 ))}
+              </div>
             </section>
           );
         })

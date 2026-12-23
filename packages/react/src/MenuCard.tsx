@@ -1,5 +1,6 @@
 import type { MenuItem, RankedCard } from "@minui/core";
 import type { ReactNode } from "react";
+import { Icon } from "./Icon.js";
 
 export interface MenuCardProps {
   menu: MenuItem;
@@ -45,7 +46,7 @@ export function MenuCard({ menu, card, detail, onSelect }: MenuCardProps) {
       data-menu-id={menu.id}
     >
       <span className="minui-card-icon" aria-hidden="true">
-        {ICONS[menu.icon] ?? "•"}
+        <Icon name={menu.icon} />
       </span>
       <span className="minui-card-label">{menu.label}</span>
       {marks.length > 0 && <span className="minui-marks">{marks}</span>}
@@ -62,32 +63,3 @@ export function MenuCard({ menu, card, detail, onSelect }: MenuCardProps) {
     </button>
   );
 }
-
-/**
- * 아이콘 이름 → 글리프. 이미지 대신 문자를 쓰는 이유는 두 가지다.
- *   ① 번들에 아이콘 폰트나 SVG 세트를 넣지 않아도 된다 (§14 번들 크기 리스크)
- *   ② 아이콘은 어차피 aria-hidden이라 의미를 지지 않는다 — 정확도보다 인지 속도가 중요하다
- * 호스트가 자기 아이콘 세트를 쓰려면 이 컴포넌트를 대체하면 된다.
- */
-const ICONS: Record<string, string> = {
-  wallet: "💳",
-  transfer: "💸",
-  list: "🧾",
-  repeat: "🔁",
-  gauge: "🎚️",
-  bank: "🏦",
-  phone: "📞",
-  card: "💳",
-  savings: "🐖",
-  chart: "📈",
-  shield: "🛡️",
-  bell: "🔔",
-  gift: "🎁",
-  doc: "📄",
-  person: "🙂",
-  lock: "🔒",
-  coin: "🪙",
-  calendar: "📅",
-  globe: "🌐",
-  search: "🔎",
-};

@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.js";
 
+import "@minui/host-ui/base.css";
 import "@minui/react/tokens.css";
 import "@minui/react/minui.css";
 import "./app.css";

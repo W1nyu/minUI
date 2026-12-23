@@ -51,10 +51,10 @@ export function FeedbackSheet({ releaseId, onClose }: FeedbackSheetProps) {
         <button type="button" className="screen-back" onClick={onClose} ref={closeRef}>
           <span aria-hidden="true">←</span> 돌아가기
         </button>
-        <h2 id="feedback-title">의견 남기기</h2>
+        <h2 className="screen-title" id="feedback-title">의견 남기기</h2>
       </header>
 
-      <div className="screen-body feedback-body">
+      <div className="screen-body">
         <p className="feedback-lead">
           이 내용은 자동으로 저장하거나 보내지 않아요. 복사한 뒤 원하실 때만 전달해 주세요.
         </p>

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@minui/core": "workspace:*",
+    "@minui/host-ui": "workspace:*",
     "@minui/react": "workspace:*",
     "@minui/voice": "workspace:*",
     "react": "^19.2.8",

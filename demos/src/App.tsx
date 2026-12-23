@@ -1,8 +1,8 @@
 import type { MenuId } from "@minui/core";
-import { IndexedDbStorageAdapter, MinUIHome, MinUIProvider } from "@minui/react";
+import { IndexedDbStorageAdapter, MinUIHome, MinUIProvider, useMinUI } from "@minui/react";
 import { makeStt } from "./stt.js";
 import type { ReactNode } from "react";
-import { Suspense, lazy, useCallback, useId, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useId, useMemo, useRef, useState } from "react";
 import { assistEndpoint, makeAssist } from "@host-ai/assist.js";
 import { makeClarify } from "@host-ai/clarify.js";
 import { makeCorrect } from "@host-ai/correct.js";
@@ -13,6 +13,7 @@ import { Studio } from "./Studio.js";
 import { StubScreen } from "./StubScreen.js";
 import { SITES, findSite, type SiteMeta } from "./sites.js";
 import { currentRoute, routeHref } from "./routePath.js";
+import { useWide } from "./useWide.js";
 
 type Mode = "minui" | "classic";
 
@@ -137,7 +138,7 @@ function ExternalDemoActions({
 }) {
   return (
     <nav
-      className="external-demo-actions"
+      className="external-demo-actions host-tools"
       aria-label="시연 도구"
       data-open={open}
       onKeyDown={(event) => {
@@ -146,15 +147,15 @@ function ExternalDemoActions({
     >
       <button
         type="button"
-        className="external-demo-actions-toggle"
+        className="host-tools-toggle"
         aria-label={open ? "시연 도구 닫기" : "시연 도구 열기"}
         aria-controls={menuId}
         aria-expanded={open}
         onClick={onToggle}
       >
-        <span aria-hidden="true">☰</span>
+        <span aria-hidden="true" />
       </button>
-      <div className="external-demo-actions-list" id={menuId}>
+      <div className="external-demo-actions-list host-tools-list" id={menuId}>
         <a href={routeHref("bank/")}>가상 이체 시연</a>
         <button type="button" data-demo-tool="studio" onClick={onOpenStudio}>
           + 다른 금융사 얹어 보기
@@ -165,8 +166,14 @@ function ExternalDemoActions({
 }
 
 function SiteDemo({ site }: { site: SiteMeta }) {
+  const wide = useWide();
   const [mode, setMode] = useState<Mode>("minui");
-  const [openMenuId, setOpenMenuId] = useState<MenuId | null>(null);
+  const [opened, setOpened] = useState<{ menuId: MenuId; from: Mode } | null>(null);
+  /*
+   * 나란히 놓였을 때 화면은 **누른 쪽에** 열려야 한다. 엔진은 메뉴 id만 넘기므로
+   * 마지막으로 누른 쪽을 여기서 기억한다.
+   */
+  const lastPressed = useRef<Mode>("minui");
 
   const storage = useMemo(
     () => new IndexedDbStorageAdapter(`demo-${site.slug}`),
@@ -205,7 +212,33 @@ function SiteDemo({ site }: { site: SiteMeta }) {
   );
 
   // 이식 계약 ② — 호스트가 제공하는 것은 이 함수 하나다.
-  const openScreen = useCallback((menuId: MenuId) => setOpenMenuId(menuId), []);
+  const openScreen = useCallback(
+    (menuId: MenuId) => setOpened({ menuId, from: lastPressed.current }),
+    [],
+  );
+
+  const pane = (which: Mode, content: ReactNode) => (
+    <Pane
+      which={which}
+      menuCount={site.catalog.length}
+      titled={wide}
+      onPress={() => {
+        lastPressed.current = which;
+      }}
+      screen={
+        opened?.from === which ? (
+          <StubScreen
+            site={site}
+            menuId={opened.menuId}
+            modal={!wide}
+            onBack={() => setOpened(null)}
+          />
+        ) : null
+      }
+    >
+      {content}
+    </Pane>
+  );
 
   return (
     <MinUIProvider
@@ -230,44 +263,98 @@ function SiteDemo({ site }: { site: SiteMeta }) {
       config={{ stability: { liveReorder: true }, search: { neural: { enabled: NEURAL } } }}
       fallback={<p className="loading">불러오는 중…</p>}
     >
-      <header className="bar">
-        <div>
-          <p className="bar-name">{site.name}</p>
-        </div>
-        <div className="switch" role="group" aria-label="화면 방식">
-          <button
-            type="button"
-            aria-pressed={mode === "classic"}
-            onClick={() => setMode("classic")}
-          >
-            원래 메뉴
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === "minui"}
-            onClick={() => setMode("minui")}
-          >
-            쉬운 모드
-          </button>
-        </div>
-      </header>
+      {!wide && <ModeSwitch mode={mode} menuCount={site.catalog.length} onChange={setMode} />}
 
-      <main className="body">
-        {mode === "minui" ? (
-          <MinUIHome catalog={site.catalog} stt={stt} showCardEditor={false} showWhy={false} />
-        ) : (
-          <ClassicShell site={site} />
+      <main className="panes">
+        {/* 왼쪽에 버튼이 수백 개라, 키보드로 온 사람이 오른쪽으로 바로 건너갈 길을 둔다. */}
+        {wide && (
+          <a className="skip-link" href="#easy-mode">
+            쉬운 모드로 건너뛰기
+          </a>
         )}
+        {(wide || mode === "classic") &&
+          pane("classic", <ClassicShell site={site} spread={wide} />)}
+        {(wide || mode === "minui") &&
+          pane(
+            "minui",
+            <MinUIHome catalog={site.catalog} stt={stt} showCardEditor={false} showWhy={false} />,
+          )}
       </main>
-
-      {openMenuId && (
-        <StubScreen
-          site={site}
-          menuId={openMenuId}
-          onBack={() => setOpenMenuId(null)}
-        />
-      )}
     </MinUIProvider>
+  );
+}
+
+const MODE_NAME: Record<Mode, string> = { classic: "원래 메뉴", minui: "쉬운 모드" };
+
+/**
+ * 한쪽 화면. 넓을 때는 둘이 나란히 서고, 좁을 때는 고른 하나만 선다.
+ *
+ * <p>시트와 기능 화면은 `position: fixed`로 뜬다. 넓은 화면에서는 `.pane-stage`가 그것을
+ * 가두어, 한쪽에서 연 화면이 다른 쪽을 덮지 않는다 (`app.css`).
+ */
+function Pane({
+  which,
+  menuCount,
+  titled,
+  onPress,
+  screen,
+  children,
+}: {
+  which: Mode;
+  menuCount: number;
+  titled: boolean;
+  onPress: () => void;
+  screen: ReactNode;
+  children: ReactNode;
+}) {
+  const { cards } = useMinUI();
+  return (
+    <section
+      className={`pane pane-${which}`}
+      aria-label={MODE_NAME[which]}
+      {...(which === "minui" ? { id: "easy-mode", tabIndex: -1 } : {})}
+      onClickCapture={onPress}
+    >
+      {titled && (
+        <h2 className="pane-title">
+          {MODE_NAME[which]}{" "}
+          <span>{which === "classic" ? `메뉴 ${menuCount}개` : `카드 ${cards.length}개`}</span>
+        </h2>
+      )}
+      <div className="pane-stage">
+        <div className="pane-scroll">{children}</div>
+        {screen}
+      </div>
+    </section>
+  );
+}
+
+function ModeSwitch({
+  mode,
+  menuCount,
+  onChange,
+}: {
+  mode: Mode;
+  menuCount: number;
+  onChange: (mode: Mode) => void;
+}) {
+  const { cards } = useMinUI();
+  const counts: Record<Mode, number> = { classic: menuCount, minui: cards.length };
+  return (
+    <div className="bar">
+      <div className="host-switch" role="group" aria-label="화면 방식">
+        {(["classic", "minui"] as const).map((which) => (
+          <button
+            key={which}
+            type="button"
+            aria-pressed={mode === which}
+            onClick={() => onChange(which)}
+          >
+            {MODE_NAME[which]} <span>{counts[which]}개</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -281,7 +368,8 @@ function SiteTabs({
   demoTools: ReactNode;
 }) {
   return (
-    <div className="site-tabs">
+    <header className="site-tabs host-header">
+      <p className="host-brand">MinUI</p>
       <nav className="sites" aria-label="이식 대상">
         {SITES.map((site) => (
           <button
@@ -295,6 +383,6 @@ function SiteTabs({
         ))}
       </nav>
       {demoTools}
-    </div>
+    </header>
   );
 }

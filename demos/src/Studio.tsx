@@ -255,7 +255,7 @@ function StudioResultView({ result }: { result: StudioResult }) {
             <strong>화면을 여는 함수</strong> 둘뿐입니다. 인증·세션·라우팅은 넘기지
             않습니다.
           </p>
-          <button type="button" className="primary" onClick={download}>
+          <button type="button" className="primary-button" onClick={download}>
             카탈로그 내려받기
           </button>
         </div>

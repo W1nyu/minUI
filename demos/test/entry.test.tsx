@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.js";
 
 /** 첫 화면에서 가상 이체 시연으로 가는 유일한 통로. */
@@ -74,5 +74,47 @@ describe("첫 화면 — 바깥 시연 도구", () => {
     await screen.findByRole("button", { name: /전체 메뉴/ });
     expect(screen.queryByRole("button", { name: "홈 카드 고르기" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "왜 이렇게 보이나요?" })).not.toBeInTheDocument();
+  });
+});
+
+describe("첫 화면 — 넓은 화면", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function renderWide() {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    window.history.replaceState(null, "", import.meta.env.BASE_URL);
+    render(<App />);
+  }
+
+  it("원래 메뉴와 쉬운 모드를 함께 보여 준다", async () => {
+    renderWide();
+
+    const original = await screen.findByRole("region", { name: "원래 메뉴" });
+    const easy = screen.getByRole("region", { name: "쉬운 모드" });
+    expect(within(original).getByRole("heading", { name: /메뉴 930개/ })).toBeInTheDocument();
+    expect(within(easy).getByRole("heading", { name: /카드 4개/ })).toBeInTheDocument();
+    expect(easy.querySelectorAll(".minui-card")).toHaveLength(4);
+    // 둘 다 보이므로 전환 버튼은 필요 없다.
+    expect(screen.queryByRole("group", { name: "화면 방식" })).not.toBeInTheDocument();
+  });
+
+  it("누른 쪽에 화면이 열리고 다른 쪽은 그대로 남는다", async () => {
+    renderWide();
+
+    const original = await screen.findByRole("region", { name: "원래 메뉴" });
+    const easy = screen.getByRole("region", { name: "쉬운 모드" });
+
+    // 버튼이 930개라 이름으로 찾으면 느리다. 글자로 찾는다.
+    fireEvent.click(within(original).getByText("전체계좌"));
+    expect(original.querySelector("[role=dialog]")).toHaveAccessibleName("전체계좌");
+    expect(easy.querySelector("[role=dialog]")).toBeNull();
+
+    fireEvent.click(easy.querySelector(".minui-card")!);
+    expect(easy.querySelector("[role=dialog]")).not.toBeNull();
+    expect(original.querySelector("[role=dialog]")).toBeNull();
   });
 });

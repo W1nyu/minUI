@@ -1,0 +1,264 @@
+/*
+ * 두 데모 앱의 공통 바탕.
+ *
+ * 색·모서리·터치 크기는 @minui/react의 토큰이 정하고, 여기서는 글꼴 파일과 페이지
+ * 기본값, 두 앱이 똑같이 쓰는 틀과 머리글을 둔다. 기능 화면은 screen.css에 있다.
+ *
+ * 데모는 밝은 테마 하나만 쓴다. 각 앱의 index.html이 <html data-theme="light">로
+ * 토큰의 어두운 값을 끄고, 여기서 스크롤바와 입력칸까지 밝게 맞춘다.
+ */
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "./screen.css";
+
+:root {
+  color-scheme: light;
+  --host-header-h: 64px;
+  --host-gutter: 1rem;
+  /* 휴대폰 화면의 폭. 시트와 기능 화면이 이 폭을 따른다. */
+  --minui-frame-width: 30rem;
+
+  /* 머리글·원래 메뉴·시연 도구의 글자. 글씨 크기 설정은 쉬운 모드의 것이라 따라 커지지 않는다. */
+  --host-text-s: 0.875rem;
+  --host-text-m: 0.9375rem;
+  --host-text-l: 1rem;
+  --host-text-xl: 1.25rem;
+  --host-text-title: 1.75rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--minui-paper);
+  color: var(--minui-ink);
+  font-family: var(--minui-font);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 코드에 섞인 한글까지 고정폭 글꼴로 두면 윈도우에서 계단진 글자가 나온다. */
+code,
+pre {
+  font-family: ui-monospace, Consolas, Menlo, var(--minui-font);
+}
+
+button,
+input,
+select,
+textarea {
+  letter-spacing: inherit;
+}
+
+button,
+a,
+input,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--minui-accent);
+  outline-offset: 2px;
+}
+
+.loading {
+  padding: 2rem;
+  text-align: center;
+  color: var(--minui-ink-3);
+}
+
+/* ── 앱 틀 ─────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--minui-paper);
+  overflow: hidden;
+}
+
+/* 휴대폰보다 넓지만 머리글을 펼칠 만큼은 아닌 화면에서는 가운데에 휴대폰 폭으로 둔다. */
+@media (max-width: 63.99rem) {
+  .app {
+    max-width: var(--minui-frame-width);
+    margin: 0 auto;
+  }
+}
+
+/* 넓은 화면에서는 머리글과 내용이 같은 좌우 여백을 쓴다. */
+@media (min-width: 64rem) {
+  :root {
+    --host-gutter: max(2rem, calc((100vw - 90rem) / 2));
+  }
+}
+
+/* ── 머리글 ────────────────────────────────────────────── */
+
+.host-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  min-height: var(--host-header-h);
+  padding: 0 var(--host-gutter);
+  border-bottom: 1px solid var(--minui-line);
+  background: var(--minui-surface);
+}
+
+.host-brand {
+  flex: none;
+  margin: 0;
+  font-size: var(--host-text-xl);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+/* ── 화면 방식 전환 ────────────────────────────────────── */
+
+.host-switch {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--minui-radius);
+  background: var(--minui-surface-2);
+}
+
+.host-switch button {
+  flex: 1;
+  min-height: 42px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: calc(var(--minui-radius) - 3px);
+  background: none;
+  color: var(--minui-ink-2);
+  font: inherit;
+  font-size: var(--host-text-m);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 고른 쪽은 밝기 차이만으로 알리지 않는다. 바탕과 굵기, 테두리가 함께 바뀐다. */
+.host-switch button[aria-pressed="true"] {
+  background: var(--minui-surface);
+  box-shadow: 0 0 0 1px var(--minui-line-strong);
+  color: var(--minui-ink);
+  font-weight: 700;
+}
+
+/* ── 시연 도구 ─────────────────────────────────────────── */
+
+/* 넓은 화면에서는 머리글 오른쪽에 펼쳐 두고, 좁으면 메뉴 버튼 하나로 접는다. */
+.host-tools {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+
+.host-tools-toggle {
+  display: none;
+}
+
+.host-tools-list {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.host-tools-list > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: var(--minui-radius-s);
+  background: none;
+  color: var(--minui-ink-2);
+  font: inherit;
+  font-size: var(--host-text-m);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.host-tools-list > *:hover {
+  background: var(--minui-surface-2);
+  color: var(--minui-ink);
+}
+
+@media (max-width: 63.99rem) {
+  .host-tools-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--minui-radius-s);
+    background: none;
+    color: var(--minui-ink);
+    cursor: pointer;
+  }
+
+  .host-tools-list {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    right: 0;
+    z-index: 30;
+    display: none;
+    width: min(15rem, calc(100vw - 2rem));
+    padding: 0.5rem;
+    border-radius: var(--minui-radius);
+    background: var(--minui-surface);
+    box-shadow: var(--minui-shadow);
+  }
+
+  .host-tools[data-open="true"] .host-tools-list {
+    display: grid;
+  }
+
+  .host-tools-list > * {
+    min-height: 52px;
+    color: var(--minui-ink);
+    font-size: var(--host-text-l);
+    text-align: left;
+  }
+}
+
+/* 줄 세 개짜리 메뉴 표시. 글꼴마다 모양이 달라지는 ☰ 글자 대신 선으로 그린다. */
+.host-tools-toggle span {
+  width: 20px;
+  height: 14px;
+  background: linear-gradient(currentColor, currentColor) 0 0 / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+}
+
+/* 고대비에서는 그림자가 꺼지므로 떠 있는 메뉴에 선을 둔다. */
+@media (max-width: 63.99rem) {
+  :root[data-minui-contrast="high"] .host-tools-list {
+    outline: 2px solid var(--minui-line-strong);
+  }
+}
