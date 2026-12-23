@@ -1,4 +1,4 @@
-import type { Browser, BrowserContext, Page } from "playwright-core";
+import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
 import {
   BANK,
   BASE,
@@ -80,6 +80,12 @@ function watch(page: Page, problems: Problem[]): void {
   });
 }
 
+/**
+ * 두 데모는 폭 64rem(1024px)을 경계로 배치가 달라진다. 브라우저 기본 폭에 기대면
+ * 어느 쪽을 재는지 코드에 안 드러나므로 두 폭을 적어 둔다.
+ */
+const WIDE = { width: 1280, height: 900 };
+const NARROW = { width: 375, height: 812 };
 
 interface Scenario {
   name: string;
@@ -88,8 +94,9 @@ interface Scenario {
 
 const SCENARIOS: Scenario[] = [
   {
-    name: "① 루트가 뜨고 금융사 전환과 쉬운 모드가 보인다",
+    name: "① 넓으면 두 화면이 나란히 서고, 좁으면 버튼으로 오간다",
     run: async (page, problems) => {
+      await page.setViewportSize(WIDE);
       await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT });
 
       const switcher = page.getByRole("navigation", { name: "이식 대상" });
@@ -99,13 +106,40 @@ const SCENARIOS: Scenario[] = [
       expect(tabs.length >= 2, `금융사 탭이 ${tabs.length}개뿐이다`, problems);
 
       expect(
-        await seen(page.getByRole("button", { name: "쉬운 모드" })),
-        "쉬운 모드 버튼이 안 보인다",
+        await seen(page.locator("[data-demo-tool=studio]")),
+        "이식 통로(Studio) 버튼이 화면에 없다",
+        problems,
+      );
+
+      const classic = page.getByRole("region", { name: "원래 메뉴", exact: true });
+      const easy = page.getByRole("region", { name: "쉬운 모드", exact: true });
+      const modes = page.getByRole("group", { name: "화면 방식" });
+
+      // 구역만 있고 속이 빈 화면을 통과시키지 않으려고 안의 것까지 본다.
+      const expectBoth = async (when: string) => {
+        expect(
+          await seen(classic.getByRole("searchbox", { name: "메뉴 검색" })),
+          `${when}: 원래 메뉴 구역이 안 보인다`,
+          problems,
+        );
+        expect(
+          await seen(easy.getByRole("button", { name: /말로 찾기/ })),
+          `${when}: 쉬운 모드 구역이 안 보인다`,
+          problems,
+        );
+      };
+      await expectBoth("넓은 화면");
+
+      const left = await classic.boundingBox({ timeout: STEP_TIMEOUT });
+      const right = await easy.boundingBox({ timeout: STEP_TIMEOUT });
+      expect(
+        left && right && left.x + left.width <= right.x && right.x + right.width <= WIDE.width,
+        `두 구역이 한 화면에 나란히 있지 않다: 원래 메뉴 ${JSON.stringify(left)}, 쉬운 모드 ${JSON.stringify(right)}`,
         problems,
       );
       expect(
-        await seen(page.locator("[data-demo-tool=studio]")),
-        "이식 통로(Studio) 버튼이 화면에 없다",
+        (await modes.count()) === 0,
+        "둘 다 보이는 넓은 화면에 전환 버튼이 남아 있다",
         problems,
       );
       expect(
@@ -114,22 +148,59 @@ const SCENARIOS: Scenario[] = [
         problems,
       );
 
-      await page.getByRole("button", { name: "원래 메뉴" }).click();
-      expect(
-        !(await seen(page.getByText(/메뉴 체계를 그대로 펼친 화면입니다/), 1_500)),
-        "원래 메뉴에 금융사 메뉴 부연 설명이 남아 있다",
-        problems,
-      );
-
-      // 다른 금융사로 바꿔도 화면이 서는지. base path가 깨지면 여기서 죽는다.
+      /*
+       * 다른 금융사로 바꿔도 화면이 서는지. base path가 깨지면 여기서 죽는다.
+       * 이름이 보이는지만 물으면 탭 자신의 글자가 답해 버리므로, 메뉴가 바뀌었는지를 본다.
+       */
+      const before = await classic.innerText();
       const second = switcher.getByRole("button").nth(1);
       const name = (await second.innerText()).trim();
       await second.click();
       expect(
-        await seen(page.getByText(name, { exact: false })),
-        `${name}으로 전환했는데 화면이 바뀌지 않았다`,
+        await seen(switcher.locator('[aria-current="page"]', { hasText: name })),
+        `${name}을 눌렀는데 고른 탭이 안 바뀌었다`,
         problems,
       );
+      await expectBoth(`${name}으로 전환한 뒤`);
+      expect(
+        (await classic.innerText()) !== before,
+        `${name}으로 전환했는데 원래 메뉴의 내용이 그대로다`,
+        problems,
+      );
+
+      // ── 좁은 화면: 한 번에 하나만 서고, 버튼이 둘을 오간다 ──
+      await page.setViewportSize(NARROW);
+      await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: STEP_TIMEOUT });
+
+      const toClassic = modes.getByRole("button", { name: /^원래 메뉴/ });
+      const toEasy = modes.getByRole("button", { name: /^쉬운 모드/ });
+      if (!(await seen(toClassic)) || !(await seen(toEasy))) {
+        expect(false, `좁은 화면(${NARROW.width}px)에 전환 버튼이 없다`, problems);
+        return;
+      }
+
+      const expectOnly = async (
+        when: string,
+        shown: { region: Locator; button: Locator },
+        hidden: { region: Locator; button: Locator },
+      ) => {
+        expect(await seen(shown.region), `${when}: 고른 구역이 안 보인다`, problems);
+        expect(!(await hidden.region.isVisible()), `${when}: 안 고른 구역도 보인다`, problems);
+        expect(
+          (await shown.button.getAttribute("aria-pressed")) === "true" &&
+            (await hidden.button.getAttribute("aria-pressed")) === "false",
+          `${when}: 전환 버튼의 눌림 표시가 화면과 다르다`,
+          problems,
+        );
+      };
+      const classicSide = { region: classic, button: toClassic };
+      const easySide = { region: easy, button: toEasy };
+
+      await expectOnly("좁은 화면 첫 상태", easySide, classicSide);
+      await toClassic.click();
+      await expectOnly("좁은 화면에서 원래 메뉴를 누른 뒤", classicSide, easySide);
+      await toEasy.click();
+      await expectOnly("좁은 화면에서 쉬운 모드를 누른 뒤", easySide, classicSide);
     },
   },
 
@@ -159,38 +230,82 @@ const SCENARIOS: Scenario[] = [
   },
 
   {
-    name: "③ 은행 시연의 바깥 도구와 고정 화면이 보인다",
+    name: "③ 은행 시연의 도구가 머리글에 있고, 고정 화면이 보인다",
     run: async (page, problems) => {
+      await page.setViewportSize(WIDE);
       await page.goto(BANK, {
         waitUntil: "domcontentloaded",
         timeout: STEP_TIMEOUT,
       });
       await signIn(page);
 
-      const notice = page.getByRole("complementary", { name: "가상 오픈뱅킹 시연" });
-      expect(await seen(notice), "가상 원장 초기화 도구가 안 보인다", problems);
+      const header = page.getByRole("banner");
+      const tools = header.getByRole("navigation", { name: "시연 도구" });
+      const items = [
+        tools.getByRole("button", { name: "가상 원장 초기화", exact: true }),
+        tools.getByRole("button", { name: "계정 로그아웃", exact: true }),
+        tools.getByRole("link", { name: "가상 이체 나가기", exact: true }),
+      ];
+      const toggle = tools.getByRole("button", { name: /^시연 도구 (열기|닫기)$/ });
 
-      const noticeText = (await seen(notice)) ? await notice.innerText() : "";
-      expect(
-        noticeText.trim() === "가상 원장 초기화",
-        `초기화 도구에 부연 설명이 남아 있다: ${noticeText.slice(0, 80)}`,
-        problems,
+      // ── 넓은 화면: 접지 않고 머리글 오른쪽에 늘 보인다 ──
+      for (const item of items) {
+        expect(await seen(item), `넓은 화면의 머리글에 도구가 없다: ${item}`, problems);
+      }
+      const shown = (await tools.locator(".host-tools-list > *").allInnerTexts()).map((text) =>
+        text.trim(),
       );
       expect(
-        await seen(page.getByRole("link", { name: /이전 화면/ })),
-        "이전 화면 버튼이 안 보인다",
+        shown.join("|") === "가상 원장 초기화|계정 로그아웃|가상 이체 나가기",
+        `시연 도구에 부연 설명이나 다른 것이 섞여 있다: ${shown.join(" | ").slice(0, 120)}`,
+        problems,
+      );
+      expect(!(await toggle.isVisible()), "넓은 화면인데 도구가 메뉴 버튼으로 접혀 있다", problems);
+
+      const bar = await header.boundingBox({ timeout: STEP_TIMEOUT });
+      const modes = await header
+        .getByRole("group", { name: "화면 방식" })
+        .boundingBox({ timeout: STEP_TIMEOUT });
+      const box = await tools.boundingBox({ timeout: STEP_TIMEOUT });
+      expect(
+        bar &&
+          modes &&
+          box &&
+          box.x >= modes.x + modes.width &&
+          box.x + box.width <= bar.x + bar.width &&
+          box.y >= bar.y &&
+          box.y + box.height <= bar.y + bar.height,
+        `시연 도구가 머리글 오른쪽에 있지 않다: 머리글 ${JSON.stringify(bar)}, 도구 ${JSON.stringify(box)}`,
         problems,
       );
 
-      const controlsAreOutside = await page.evaluate(() => {
-        const frame = document.querySelector(".app")?.getBoundingClientRect();
-        const reset = document.querySelector(".demo-data-notice")?.getBoundingClientRect();
-        const back = document.querySelector(".demo-back-link")?.getBoundingClientRect();
-        return Boolean(frame && reset && back && reset.left >= frame.right && back.left >= frame.right);
-      });
-      expect(controlsAreOutside, "초기화·이전 화면 도구가 휴대폰 프레임 밖 오른쪽에 있지 않다", problems);
+      const exit = await items[2]!.evaluate((link) => (link as HTMLAnchorElement).href);
+      expect(exit === BASE, `나가기의 주소가 첫 화면이 아니다: ${exit}`, problems);
 
+      /*
+       * ── 좁은 화면: 메뉴 버튼 하나로 접히고, 눌러야 펼쳐진다 ──
+       * 휴대폰에서는 첫 질문이 화면 전체를 덮는다. 먼저 답해야 머리글을 누를 수 있다.
+       */
       await passOnboarding(page);
+      await page.setViewportSize(NARROW);
+      expect(await seen(toggle), "좁은 화면에 시연 도구를 여는 버튼이 없다", problems);
+      for (const item of items) {
+        expect(!(await item.isVisible()), `접혀 있어야 할 도구가 보인다: ${item}`, problems);
+      }
+      await toggle.click();
+      for (const item of items) {
+        expect(await seen(item), `메뉴 버튼을 눌렀는데 도구가 안 보인다: ${item}`, problems);
+        const place = await item.boundingBox({ timeout: STEP_TIMEOUT });
+        expect(
+          place && place.x >= 0 && place.x + place.width <= NARROW.width,
+          `펼친 도구가 화면 밖으로 나갔다: ${item} ${JSON.stringify(place)}`,
+          problems,
+        );
+      }
+      await toggle.click();
+      expect(!(await items[0]!.isVisible()), "다시 눌렀는데 시연 도구가 안 접힌다", problems);
+
+      await page.setViewportSize(WIDE);
 
       expect(
         await seen(page.locator('.minui-root[data-support-level="standard"]')),
@@ -222,13 +337,6 @@ const SCENARIOS: Scenario[] = [
         "의견 남기기 버튼이 화면에 남아 있다",
         problems,
       );
-
-      const sessionIsOutside = await page.evaluate(() => {
-        const frame = document.querySelector(".app")?.getBoundingClientRect();
-        const session = document.querySelector(".demo-session")?.getBoundingClientRect();
-        return Boolean(frame && session && session.right <= frame.left);
-      });
-      expect(sessionIsOutside, "사용자·나가기 도구가 휴대폰 프레임 밖 왼쪽에 있지 않다", problems);
     },
   },
 
