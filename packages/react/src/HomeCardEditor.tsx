@@ -43,7 +43,7 @@ export function HomeCardEditor({ catalog, onClose }: HomeCardEditorProps) {
     setSelected((previous) => {
       if (previous.includes(menuId)) return previous.filter((id) => id !== menuId);
       if (previous.length >= count) {
-        setNotice(`홈에는 ${count}개만 고를 수 있어요. 먼저 고른 카드 하나를 빼 주세요.`);
+        setNotice(`홈에는 ${count}개까지 고를 수 있어요.`);
         return previous;
       }
       return [...previous, menuId];
@@ -85,8 +85,7 @@ export function HomeCardEditor({ catalog, onClose }: HomeCardEditorProps) {
 
       <div className="minui-sheet-body">
         <p className="minui-note">
-          자주 쓰는 기능 {count}개를 고르고, 위아래 버튼으로 순서를 정하세요. 이 선택은 이 기기에만
-          저장되며 언제든 추천 카드로 되돌릴 수 있어요.
+          자주 쓰는 기능 {count}개를 고르고 순서를 정하세요. 이 기기에만 저장됩니다.
         </p>
 
         <section className="minui-group" aria-labelledby="minui-card-order-title">

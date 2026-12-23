@@ -55,9 +55,8 @@ function StubScreen({ menuId, onBack }: { menuId: MenuId; onBack: () => void }) 
   return (
     <ScreenFrame title={menu?.label ?? "화면"} onBack={onBack} menuId={menuId}>
       <p className="notice">
-        이 데모에서는 <strong>{menu?.label}</strong> 화면을 만들지 않았습니다. 메뉴 탐색과
-        카드 배치를 검증하는 것이 목적이라, 실제로 동작하는 화면은 잔액·계좌·이체·내역·자동이체
-        다섯 개입니다.
+        이 데모에는 <strong>{menu?.label}</strong> 화면이 없습니다. 동작하는 화면은
+        잔액·계좌·이체·내역·자동이체 다섯 개입니다.
       </p>
       <button type="button" className="primary-button" onClick={onBack}>
         돌아가기

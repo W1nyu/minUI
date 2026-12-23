@@ -15,7 +15,7 @@ export function AutoTransferScreen({ onBack }: { onBack: () => void }) {
       title="자동이체 관리"
       onBack={onBack}
       menuId="transfer.auto"
-      guide="멈추려는 자동이체를 한 줄씩 확인한 뒤 ‘그만 내기’를 눌러 주세요."
+      guide="멈추려면 ‘그만 내기’를 누르세요."
     >
       <ul className="auto-list">
         {autoTransfers.map((item) => (

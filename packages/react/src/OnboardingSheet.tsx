@@ -125,7 +125,7 @@ export function OnboardingSheet({ onDone }: OnboardingSheetProps) {
           건너뛰기
         </button>
         <p className="minui-onboarding-note">
-          나중에 바꿀 수 있어요. 화면은 쓰실수록 알아서 맞춰집니다.
+          나중에 바꿀 수 있어요.
         </p>
       </div>
     </div>

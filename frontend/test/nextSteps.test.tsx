@@ -39,7 +39,7 @@ describe("이어서 할 수 있는 것", () => {
   it("계좌 이체 화면에서 같은 갈래의 형제를 보여 준다", async () => {
     const { dialog } = await openFrom("minui", /^계좌 이체$/);
 
-    const nav = within(dialog).getByRole("navigation", { name: /이어서 하실 수 있어요/ });
+    const nav = within(dialog).getByRole("navigation", { name: /이어서 하기/ });
     // `이체 › 보내기`의 형제는 `최근 보낸 곳` 하나다.
     expect(within(nav).getByRole("button", { name: /최근 보낸 곳/ })).toBeInTheDocument();
   });
@@ -47,7 +47,7 @@ describe("이어서 할 수 있는 것", () => {
   it("누르면 그 화면으로 이어진다", async () => {
     const { user, dialog } = await openFrom("minui", /^계좌 이체$/);
 
-    const nav = within(dialog).getByRole("navigation", { name: /이어서 하실 수 있어요/ });
+    const nav = within(dialog).getByRole("navigation", { name: /이어서 하기/ });
     await user.click(within(nav).getByRole("button", { name: /최근 보낸 곳/ }));
 
     expect(await screen.findByRole("dialog", { name: "최근 보낸 곳" })).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe("이어서 할 수 있는 것", () => {
   it("확인이 필요한 것은 색이 아니라 글자로 알린다", async () => {
     const { dialog } = await openFrom("minui", /^계좌 이체$/);
 
-    const nav = within(dialog).getByRole("navigation", { name: /이어서 하실 수 있어요/ });
+    const nav = within(dialog).getByRole("navigation", { name: /이어서 하기/ });
     // `최근 보낸 곳`은 high다. 색만으로 알리면 색을 못 보는 사람에게는 안 알린 것이다.
     expect(within(nav).getByText("눌러서 확인")).toBeInTheDocument();
   });
@@ -64,14 +64,14 @@ describe("이어서 할 수 있는 것", () => {
   it("자기 자신은 다음 단계에 없다", async () => {
     const { dialog } = await openFrom("minui", /^계좌 이체$/);
 
-    const nav = within(dialog).getByRole("navigation", { name: /이어서 하실 수 있어요/ });
+    const nav = within(dialog).getByRole("navigation", { name: /이어서 하기/ });
     expect(within(nav).queryByRole("button", { name: /^계좌 이체$/ })).not.toBeInTheDocument();
   });
 
   it("두 모드가 같은 다음 단계를 받는다 ★", async () => {
     const easy = await openFrom("minui", /^계좌 이체$/);
     const easyNav = within(easy.dialog).getByRole("navigation", {
-      name: /이어서 하실 수 있어요/,
+      name: /이어서 하기/,
     });
     const easyLabels = within(easyNav)
       .getAllByRole("button")
@@ -82,7 +82,7 @@ describe("이어서 할 수 있는 것", () => {
 
     const classic = await openFrom("classic", /^계좌 이체$/);
     const classicNav = within(classic.dialog).getByRole("navigation", {
-      name: /이어서 하실 수 있어요/,
+      name: /이어서 하기/,
     });
     const classicLabels = within(classicNav)
       .getAllByRole("button")

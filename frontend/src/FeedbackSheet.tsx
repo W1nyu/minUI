@@ -56,7 +56,7 @@ export function FeedbackSheet({ releaseId, onClose }: FeedbackSheetProps) {
 
       <div className="screen-body">
         <p className="feedback-lead">
-          이 내용은 자동으로 저장하거나 보내지 않아요. 복사한 뒤 원하실 때만 전달해 주세요.
+          저장하거나 보내지 않아요. 복사한 뒤 직접 전달해 주세요.
         </p>
 
         <section className="feedback-section" aria-label="의견 종류">
@@ -90,8 +90,8 @@ export function FeedbackSheet({ releaseId, onClose }: FeedbackSheetProps) {
               의견 복사하기
             </button>
             <p className="field-note" role="status">
-              {status === "copied" && "복사됐어요. 원하시는 피드백 창에 붙여 넣어 주세요."}
-              {status === "unavailable" && "자동 복사가 안 돼요. 위 내용을 길게 눌러 복사해 주세요."}
+              {status === "copied" && "복사됐어요."}
+              {status === "unavailable" && "복사가 안 돼요. 위 내용을 길게 눌러 복사해 주세요."}
             </p>
           </section>
         )}

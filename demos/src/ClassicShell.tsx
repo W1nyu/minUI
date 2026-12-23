@@ -103,7 +103,7 @@ export function ClassicShell({
             </div>
           ))}
           {hits.length > 60 && (
-            <p className="classic-note">앞의 60개만 보여 줍니다. 더 좁혀 보세요.</p>
+            <p className="classic-note">앞의 60개만 보여 줍니다.</p>
           )}
         </section>
       ) : (

@@ -42,7 +42,7 @@ export function NextSteps({ catalog, menuId, limit }: NextStepsProps) {
   return (
     <nav className="minui-next-steps" aria-labelledby="minui-next-steps-title">
       <p className="minui-next-steps-title" id="minui-next-steps-title">
-        이어서 하실 수 있어요
+        이어서 하기
       </p>
       <ul className="minui-next-steps-list">
         {steps.map((step) => (

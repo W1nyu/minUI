@@ -88,18 +88,17 @@ export function AdaptationSheet({ catalog, onClose }: AdaptationSheetProps) {
           </ul>
         </section>
 
-        <section className="minui-group" aria-label="제가 배운 말">
-          <h3 className="minui-group-name">제가 배운 말</h3>
+        <section className="minui-group" aria-label="배운 말">
+          <h3 className="minui-group-name">배운 말</h3>
 
           {learnedTerms.length === 0 ? (
             <p className="minui-note">
-              아직 배운 말이 없어요. 찾기 어려운 메뉴를 말로 찾아서 끝까지 가시면,
-              그때 쓰신 말을 이 기기에 기억해 둘게요.
+              아직 배운 말이 없어요. 말로 찾아서 메뉴를 열면 그때 쓴 말을 기억합니다.
             </p>
           ) : (
             <>
               <p className="minui-note">
-                말로 찾다가 못 알아들었던 말이에요. 이 기기에만 있고 밖으로 나가지 않아요.
+                이 기기에만 저장되고 밖으로 나가지 않습니다.
               </p>
               <ul className="minui-group-list">
                 {learnedTerms.map((entry) => (
@@ -136,14 +135,14 @@ export function AdaptationSheet({ catalog, onClose }: AdaptationSheetProps) {
                       setConfirmingAll(false);
                     }}
                   >
-                    네, 전부 지울게요
+                    전부 지우기
                   </button>
                   <button
                     type="button"
                     className="minui-forget"
                     onClick={() => setConfirmingAll(false)}
                   >
-                    아니요
+                    취소
                   </button>
                 </p>
               ) : (
@@ -177,10 +176,10 @@ export function AdaptationSheet({ catalog, onClose }: AdaptationSheetProps) {
 function reasonText(reason: CardReason): string {
   switch (reason.kind) {
     case "pinned":
-      return "직접 고정하셔서 늘 여기 있어요";
+      return "직접 고정한 카드";
     case "used":
-      return `${reason.views}번 여셔서 올라왔어요`;
+      return `${reason.views}번 열어서 올라온 카드`;
     case "preset":
-      return "아직 기록이 없어 처음 화면 그대로예요";
+      return "기록이 없어 처음 화면 그대로";
   }
 }

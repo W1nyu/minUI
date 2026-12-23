@@ -61,7 +61,7 @@ export function Studio({ onExit }: { onExit: () => void }) {
       <header className="studio-head">
         <div>
           <h1>MinUI Studio</h1>
-          <p>금융사 주소를 넣으면 메뉴를 읽어 쉬운 모드를 만들어 봅니다.</p>
+          <p>금융사 주소를 넣으면 메뉴를 읽어 쉬운 모드를 만듭니다.</p>
         </div>
         <button type="button" className="studio-exit" onClick={onExit}>
           데모로 돌아가기
@@ -106,7 +106,7 @@ export function Studio({ onExit }: { onExit: () => void }) {
 
       {busy && (
         <p className="studio-note" role="status">
-          전체메뉴를 찾아 여는 중입니다. 사이트에 따라 10초쯤 걸립니다.
+          전체메뉴를 찾는 중입니다. 10초쯤 걸립니다.
           {done.length > 0 && <> — {done.join(" · ")} 끝</>}
         </p>
       )}

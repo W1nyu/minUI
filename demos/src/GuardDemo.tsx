@@ -110,9 +110,8 @@ export function GuardDemo({ catalog, onBack }: { catalog: MenuCatalog; onBack: (
           <h1>AI가 못 하는 것</h1>
           <p className="guard-lead">
             모델이 무엇을 내놓든 <strong>화면에 닿기 전에 검증기를 지납니다.</strong>{" "}
-            아래에서 모델 응답을 직접 넣어 보세요. 여기에 모델은 없습니다 —{" "}
-            <code>validateProposal</code>은 의존성 0인 순수 함수라 인터넷 없이 돌고, 같은
-            입력에 늘 같은 답을 냅니다.
+            아래에 모델 응답을 직접 넣어 보세요. <code>validateProposal</code>은 의존성 0인
+            순수 함수라 같은 입력에 늘 같은 답을 냅니다.
           </p>
         </div>
       </header>
@@ -211,7 +210,6 @@ export function GuardDemo({ catalog, onBack }: { catalog: MenuCatalog; onBack: (
       <footer className="guard-foot">
         <p>
           같은 검증을 <code>packages/core/test/copilot.test.ts</code>가 재고 있습니다.
-          이 페이지는 그 테스트를 화면에서 돌려 보는 것뿐입니다.
         </p>
       </footer>
     </div>

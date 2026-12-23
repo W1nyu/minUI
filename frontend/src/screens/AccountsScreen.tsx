@@ -30,7 +30,7 @@ export function AccountsScreen({ onBack }: { onBack: () => void }) {
       title="전체 계좌 조회"
       onBack={onBack}
       menuId="inquiry.accounts"
-      guide="통장을 누르면 그 통장의 내역이 아래에 나옵니다."
+      guide="통장을 누르면 내역이 아래에 나옵니다."
     >
       <section className="accounts-total" aria-label="모두 합쳐">
         <p className="accounts-total-label">

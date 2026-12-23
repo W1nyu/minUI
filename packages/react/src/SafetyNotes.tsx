@@ -42,19 +42,19 @@ function sentence(
 
   const TEXT: Record<SafetyKind, string> = {
     "same-name-payee":
-      "같은 이름의 받는 분이 또 있어요. 계좌번호 전체를 특히 다시 확인해 주세요.",
+      "같은 이름의 받는 분이 또 있어요. 계좌번호를 확인해 주세요.",
     "sent-again-soon":
-      "조금 전에 같은 분께 같은 금액을 보내셨어요. 두 번 보내려던 것이 맞나요?",
+      "조금 전 같은 분께 같은 금액을 보냈어요.",
     "larger-than-usual":
       usual !== undefined && formatAmount
-        ? `평소에는 이 분께 ${formatAmount(usual)}까지 보내셨어요. 이번은 그보다 큽니다.`
+        ? `평소 이 분께 보낸 금액은 ${formatAmount(usual)}까지예요.`
         : "평소보다 큰 금액이에요.",
-    "first-time-payee": "이 분께는 처음 보내시네요.",
+    "first-time-payee": "처음 보내는 분이에요.",
     "drains-balance":
       left !== undefined && formatAmount
         ? `보내고 나면 ${formatAmount(left)}이 남아요.`
         : "보내고 나면 남는 돈이 얼마 없어요.",
-    "late-night": "지금은 늦은 시간이에요. 서두르지 않으셔도 됩니다.",
+    "late-night": "지금은 늦은 시간이에요.",
   };
 
   return TEXT[note.kind];

@@ -171,7 +171,7 @@ describe("배운 말 — M7이 남긴 숙제", () => {
   it("아무것도 안 배웠으면 그렇게 말한다", async () => {
     await openSheet();
 
-    const learned = screen.getByRole("region", { name: "제가 배운 말" });
+    const learned = screen.getByRole("region", { name: "배운 말" });
     expect(within(learned).getByText(/아직 배운 말이 없어요/)).toBeInTheDocument();
   });
 
@@ -182,7 +182,7 @@ describe("배운 말 — M7이 남긴 숙제", () => {
     await teach("관리비", "조회", "거래 내역");
 
     await userEvent.click(screen.getByRole("button", { name: /왜 이렇게 보이나요/ }));
-    const learned = screen.getByRole("region", { name: "제가 배운 말" });
+    const learned = screen.getByRole("region", { name: "배운 말" });
     expect(within(learned).getByText(/관리비/)).toBeInTheDocument();
     expect(within(learned).getByText(/거래 내역/)).toBeInTheDocument();
   });
@@ -198,7 +198,7 @@ describe("배운 말 — M7이 남긴 숙제", () => {
     await teach("관리비", "조회", "거래 내역");
 
     await userEvent.click(screen.getByRole("button", { name: /왜 이렇게 보이나요/ }));
-    const learned = screen.getByRole("region", { name: "제가 배운 말" });
+    const learned = screen.getByRole("region", { name: "배운 말" });
     // "전부 잊어버리기"까지 걸리지 않게 그 말만 콕 집는다.
     await userEvent.click(
       within(learned).getByRole("button", { name: "“관리비” 잊어버리기" }),
@@ -221,9 +221,9 @@ describe("배운 말 — M7이 남긴 숙제", () => {
     await teach("빌린돈", "설정", "전화 상담");
 
     await userEvent.click(screen.getByRole("button", { name: /왜 이렇게 보이나요/ }));
-    const learned = screen.getByRole("region", { name: "제가 배운 말" });
+    const learned = screen.getByRole("region", { name: "배운 말" });
     await userEvent.click(within(learned).getByRole("button", { name: "전부 잊어버리기" }));
-    await userEvent.click(within(learned).getByRole("button", { name: /네, 전부 지울게요/ }));
+    await userEvent.click(within(learned).getByRole("button", { name: "전부 지우기" }));
 
     expect(within(learned).getByText(/아직 배운 말이 없어요/)).toBeInTheDocument();
   });
@@ -239,13 +239,13 @@ describe("배운 말 — M7이 남긴 숙제", () => {
     await teach("관리비", "조회", "거래 내역");
 
     await userEvent.click(screen.getByRole("button", { name: /왜 이렇게 보이나요/ }));
-    const learned = screen.getByRole("region", { name: "제가 배운 말" });
+    const learned = screen.getByRole("region", { name: "배운 말" });
 
     await userEvent.click(within(learned).getByRole("button", { name: "전부 잊어버리기" }));
     // 첫 누름은 확인을 띄우고, 그 사이에는 아직 지워지지 않는다.
     expect(within(learned).getByText(/관리비/)).toBeInTheDocument();
 
-    await userEvent.click(within(learned).getByRole("button", { name: /네, 전부 지울게요/ }));
+    await userEvent.click(within(learned).getByRole("button", { name: "전부 지우기" }));
     expect(within(learned).getByText(/아직 배운 말이 없어요/)).toBeInTheDocument();
   });
 });
